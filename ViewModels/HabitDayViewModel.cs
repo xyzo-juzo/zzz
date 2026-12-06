@@ -13,7 +13,7 @@ public sealed class HabitDayViewModel : ObservableObject
     {
         Date = date;
         _isDone = isDone;
-        ToggleCommand = new AsyncRelayCommand(() => toggle(this));
+        ToggleCommand = new AsyncRelayCommand(() => toggle(this), () => CanToggle);
     }
 
     public DateOnly Date { get; }
@@ -22,7 +22,15 @@ public sealed class HabitDayViewModel : ObservableObject
 
     public string DayNumber => Date.Day.ToString(CultureInfo.InvariantCulture);
 
+    /// <summary>Дата сверяется с системными часами компьютера.</summary>
     public bool IsToday => Date == DateOnly.FromDateTime(DateTime.Today);
+
+    /// <summary>Отмечать и снимать отметку разрешено только за сегодня.</summary>
+    public bool CanToggle => IsToday;
+
+    public string ToggleHint => IsToday
+        ? "Отметить выполнение за сегодня"
+        : "Прошедший день изменить нельзя";
 
     public bool IsDone
     {

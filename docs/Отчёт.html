@@ -5,69 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Курсовая работа — Трекер привычек</title>
 <style>
-    @page { size: A4; margin: 20mm 15mm 20mm 25mm; }
-    html { background: #e9e9e9; }
-    body {
-        box-sizing: border-box;
-        max-width: 210mm;
-        margin: 0 auto;
-        padding: 20mm 15mm 20mm 25mm;
-        background: #fff;
-        color: #000;
-        font-family: "Times New Roman", Times, serif;
-        font-size: 14pt;
-        line-height: 1.5;
-    }
-    h1 {
-        margin: 24pt 0 12pt;
-        font-size: 18pt;
-        line-height: 1.3;
-        text-align: center;
-        text-transform: uppercase;
-        page-break-after: avoid;
-    }
-    h2 {
-        margin: 18pt 0 8pt;
-        font-size: 16pt;
-        line-height: 1.3;
-        page-break-after: avoid;
-    }
-    h3 { margin: 14pt 0 6pt; font-size: 14pt; page-break-after: avoid; }
-    p { margin: 0 0 6pt; text-align: justify; text-indent: 1.25cm; }
-    ul, ol { margin: 0 0 8pt 1.25cm; padding-left: 18pt; }
-    li { margin-bottom: 3pt; text-align: justify; }
-    table {
-        width: 100%;
-        margin: 8pt 0 12pt;
-        border-collapse: collapse;
-        font-size: 12pt;
-        line-height: 1.25;
-    }
-    th, td { border: 1px solid #000; padding: 4pt 6pt; vertical-align: top; text-align: left; }
-    th { background: #ececec; font-weight: bold; }
-    pre {
-        margin: 8pt 0 12pt;
-        padding: 8pt 10pt;
-        border: 1px solid #c8c8c8;
-        background: #f5f5f5;
-        font-family: Consolas, "Courier New", monospace;
-        font-size: 10.5pt;
-        line-height: 1.25;
-        white-space: pre-wrap;
-        page-break-inside: avoid;
-    }
-    code { font-family: Consolas, "Courier New", monospace; font-size: 0.92em; }
-    p code, li code, td code { background: #f2f2f2; padding: 0 2pt; }
-    img { max-width: 100%; display: block; margin: 10pt auto; }
-    blockquote { margin: 8pt 1.25cm; padding-left: 10pt; border-left: 3px solid #999; color: #333; }
-    a { color: #0645ad; text-decoration: none; }
-    div[align="center"] p { text-align: center; text-indent: 0; margin: 0 0 4pt; }
-    div[align="center"] { margin-top: 30mm; }
-    hr { border: 0; border-top: 1px solid #ccc; margin: 12pt 0; }
-    @media print {
-        html { background: #fff; }
-        body { max-width: none; margin: 0; padding: 0; }
-    }
+@page { size: A4; margin: 20mm 15mm 20mm 25mm; }
+html { background: #e9e9e9; }
+body { box-sizing: border-box; max-width: 210mm; margin: 0 auto; padding: 20mm 15mm 20mm 25mm; background: #fff; color: #000; font-family: "Times New Roman", Times, serif; font-size: 14pt; line-height: 1.5; }
+h1 { margin: 24pt 0 12pt; font-size: 18pt; line-height: 1.3; text-align: center; text-transform: uppercase; page-break-after: avoid; }
+h2 { margin: 18pt 0 8pt; font-size: 16pt; line-height: 1.3; page-break-after: avoid; }
+h3 { margin: 14pt 0 6pt; font-size: 14pt; page-break-after: avoid; }
+p { margin: 0 0 6pt; text-align: justify; text-indent: 1.25cm; }
+ul, ol { margin: 0 0 8pt 1.25cm; padding-left: 18pt; }
+li { margin-bottom: 3pt; text-align: justify; }
+table { width: 100%; margin: 8pt 0 12pt; border-collapse: collapse; font-size: 12pt; line-height: 1.25; }
+th, td { border: 1px solid #000; padding: 4pt 6pt; vertical-align: top; text-align: left; }
+th { background: #ececec; font-weight: bold; }
+pre { margin: 8pt 0 12pt; padding: 8pt 10pt; border: 1px solid #c8c8c8; background: #f5f5f5; font-family: Consolas, "Courier New", monospace; font-size: 10.5pt; line-height: 1.25; white-space: pre-wrap; page-break-inside: avoid; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 0.92em; }
+p code, li code, td code { background: #f2f2f2; padding: 0 2pt; }
+img { max-width: 100%; display: block; margin: 10pt auto; }
+blockquote { margin: 8pt 1.25cm; padding-left: 10pt; border-left: 3px solid #999; color: #333; }
+a { color: #0645ad; text-decoration: none; }
+div[align="center"] p { text-align: center; text-indent: 0; margin: 0 0 4pt; }
+div[align="center"] { margin-top: 30mm; }
+hr { border: 0; border-top: 1px solid #ccc; margin: 12pt 0; }
+@media print { html { background: #fff; } body { max-width: none; margin: 0; padding: 0; } }
 </style>
 </head>
 <body>
@@ -240,7 +199,7 @@ C# с использованием WPF, архитектурного патте�
 </tr>
 <tr>
 <td>F4</td>
-<td>Приложение должно показывать семь последних дней и позволять отмечать/снимать выполнение</td>
+<td>Приложение должно показывать семь последних дней и позволять отмечать/снимать выполнение только за сегодняшний день; прошедшие дни доступны только для просмотра</td>
 </tr>
 <tr>
 <td>F5</td>
@@ -342,13 +301,17 @@ C# с использованием WPF, архитектурного патте�
 <li><strong>BR3.</strong> При удалении привычки все её отметки удаляются каскадно.</li>
 <li><strong>BR4.</strong> Недельная полоска всегда содержит ровно семь дней и заканчивается
 сегодняшним днём.</li>
+<li><strong>BR5.</strong> Текущая дата определяется системными часами компьютера. Изменять
+отметки разрешено только за сегодняшний день; прошедшие дни защищены от
+изменения.</li>
 </ul>
 <h2 id="section-12">3.5. Требования к интерфейсу</h2>
 <p>Интерфейс должен быть тёмным, контрастным и не перегруженным. Основные элементы:
 шапка с датой и лучшей серией, панель добавления, карточка прогресса, список
 карточек привычек и пустое состояние для случая, когда привычек ещё нет. Все
 действия должны быть доступны мышью; добавление привычки также должно работать
-по клавише Enter.</p>
+по клавише Enter. Прошедшие дни визуально приглушены и недоступны для нажатия,
+чтобы нельзя было изменить историю задним числом.</p>
 <div style="page-break-after: always;"></div>
 <h1 id="section-13">4. Выбор технологий и инструментов</h1>
 <h2 id="c.net">4.1. Язык C# и платформа .NET</h2>
@@ -688,8 +651,8 @@ entry.Property(e =&gt; e.Date).IsRequired();
 <li><strong>Ограничения схемы</strong> — <code>NOT NULL</code>, первичные и внешние ключи, уникальный
 индекс.</li>
 <li><strong>Логика репозитория</strong> — перед вставкой отметки проверяется её наличие.</li>
-<li><strong>Логика ViewModel</strong> — невозможность добавить пустое название, откат
-интерфейса при ошибке сохранения.</li>
+<li><strong>Логика ViewModel</strong> — невозможность добавить пустое название, запрет
+изменения прошедших дней и откат интерфейса при ошибке сохранения.</li>
 </ol>
 <div style="page-break-after: always;"></div>
 <h1 id="section-26">7. Реализация приложения</h1>
@@ -899,10 +862,26 @@ BR1: если сегодня ещё не отмечено, отсчёт начи
     }
 }
 </code></pre>
+<p>Доступность дня определяется системной датой. В <code>HabitDayViewModel</code> свойства
+<code>IsToday</code> и <code>CanToggle</code> вычисляются при построении полоски, а команда получает
+проверку <code>CanExecute</code>:</p>
+<pre><code class="language-csharp">public bool IsToday =&gt; Date == DateOnly.FromDateTime(DateTime.Today);
+
+public bool CanToggle =&gt; IsToday;
+
+public string ToggleHint =&gt; IsToday
+    ? &quot;Отметить выполнение за сегодня&quot;
+    : &quot;Прошедший день изменить нельзя&quot;;
+</code></pre>
 <p>При отметке дня интерфейс обновляется сразу, а затем сохраняется в БД. Если
-сохранение не удалось, изменение откатывается:</p>
+сохранение не удалось, изменение откатывается. Дополнительная проверка в
+ViewModel не позволяет изменить прошлый день даже при вызове команды в обход
+интерфейса:</p>
 <pre><code class="language-csharp">private async Task ToggleDayAsync(HabitDayViewModel day)
 {
+    if (day.Date != DateOnly.FromDateTime(DateTime.Today))
+        return;
+
     var newValue = !day.IsDone;
     Apply(day, newValue);
 
@@ -934,6 +913,8 @@ BR1: если сегодня ещё не отмечено, отсчёт начи
     }
 }
 </code></pre>
+<p>При смене системной даты <code>MainViewModel</code> перестраивает полоски, поэтому новый
+день становится доступным для отметки, а вчерашний автоматически блокируется.</p>
 <h2 id="section-30">7.7. Представление и привязки</h2>
 <p>Карточка привычки описывается одним <code>DataTemplate</code>; WPF автоматически применяет
 его к каждому элементу коллекции <code>Habits</code>.</p>
@@ -949,6 +930,9 @@ BR1: если сегодня ещё не отмечено, отсчёт начи
                     &lt;DataTemplate&gt;
                         &lt;ToggleButton Style=&quot;{StaticResource DayToggle}&quot;
                                       IsChecked=&quot;{Binding IsDone, Mode=OneWay}&quot;
+                                      IsEnabled=&quot;{Binding CanToggle}&quot;
+                                      ToolTip=&quot;{Binding ToggleHint}&quot;
+                                      ToolTipService.ShowOnDisabled=&quot;True&quot;
                                       Command=&quot;{Binding ToggleCommand}&quot; /&gt;
                     &lt;/DataTemplate&gt;
                 &lt;/ItemsControl.ItemTemplate&gt;
@@ -1095,30 +1079,36 @@ OK: отметки удалены каскадно
 </tr>
 <tr>
 <td>6</td>
+<td>Попытка отметить прошедший день</td>
+<td>День заблокирован, запись в БД не создаётся</td>
+<td>Пройдено</td>
+</tr>
+<tr>
+<td>7</td>
 <td>Сохранение в БД</td>
 <td>В <code>HabitEntries</code> одна запись</td>
 <td>Пройдено</td>
 </tr>
 <tr>
-<td>7</td>
+<td>8</td>
 <td>Удаление привычки</td>
 <td>Список пуст, БД пуста</td>
 <td>Пройдено</td>
 </tr>
 <tr>
-<td>8</td>
+<td>9</td>
 <td>Дубликат отметки за день</td>
 <td><code>DbUpdateException</code>, запись не создаётся</td>
 <td>Пройдено</td>
 </tr>
 <tr>
-<td>9</td>
+<td>10</td>
 <td>Каскадное удаление</td>
 <td>После удаления привычки отметок в БД нет</td>
 <td>Пройдено</td>
 </tr>
 <tr>
-<td>10</td>
+<td>11</td>
 <td>Ошибки</td>
 <td>Сообщений об ошибках нет</td>
 <td>Пройдено</td>
@@ -1142,6 +1132,15 @@ OK: привычка удалена из базы
 OK: ошибок не было
 Все проверки ViewModel пройдены.
 </code></pre>
+<p>Дополнительно проверено ограничение по системной дате: попытка вызвать команду
+для вчерашнего дня не меняет ни интерфейс, ни базу данных.</p>
+<pre><code>OK: прошедший день заблокирован
+OK: отметку за прошедший день поставить нельзя
+OK: в БД нет отметки за прошлый день
+OK: сегодняшний день доступен
+OK: отметка за сегодня сохранена
+OK: прошедшие дни заблокированы, сегодняшний день отмечается.
+</code></pre>
 <h2 id="section-37">8.5. Проверка интерфейса</h2>
 <p>Интерфейс проверен визуально в запущенном приложении: тёмная тема, карточки
 привычек, недельная сетка, прогресс, пустое состояние и подтверждение удаления
@@ -1149,7 +1148,7 @@ OK: ошибок не было
 <h2 id="section-38">8.6. Выводы по тестированию</h2>
 <p>Все функциональные требования F1–F8 подтверждены проверками. Приложение
 корректно сохраняет и восстанавливает данные, считает серию и прогресс,
-устойчиво обрабатывает ошибки базы данных.</p>
+запрещает изменение прошедших дней и устойчиво обрабатывает ошибки базы данных.</p>
 <div style="page-break-after: always;"></div>
 <h1 id="section-39">9. Руководство пользователя</h1>
 <h2 id="section-40">9.1. Системные требования</h2>
@@ -1178,9 +1177,12 @@ OK: ошибок не было
 </ol>
 <p>Привычка появится в начале списка. Пустое название добавить нельзя.</p>
 <h2 id="section-43">9.4. Отметка выполнения</h2>
-<p>В карточке привычки отображаются семь последних дней. Нажмите на число нужного
-дня, чтобы поставить или снять отметку. Выполненный день подсвечивается цветом
-привычки. Серия и прогресс пересчитываются автоматически.</p>
+<p>В карточке привычки отображаются семь последних дней. Отмечать и снимать
+выполнение можно только за сегодняшний день — он подсвечен в полоске. Прошедшие
+дни приглушены и заблокированы: изменить историю задним числом нельзя. Текущая
+дата берётся из системных часов компьютера, после полуночи доступным
+автоматически становится новый день. Серия и прогресс пересчитываются
+автоматически.</p>
 <h2 id="section-44">9.5. Удаление привычки</h2>
 <p>Нажмите кнопку «✕» в правой части карточки и подтвердите удаление. Вместе с
 привычкой удаляется вся история отметок.</p>
@@ -1206,9 +1208,11 @@ ViewModel, сервисов и данных;</li>
 <li>обеспечено асинхронное сохранение данных и откат изменений при ошибках;</li>
 <li>проведено тестирование слоя данных и ViewModel.</li>
 </ul>
-<p>Приложение позволяет добавлять привычки, отмечать выполнение за последние семь
-дней, автоматически считать серию и прогресс, удалять привычки с историей.
-Данные сохраняются локально и восстанавливаются при следующем запуске.</p>
+<p>Приложение позволяет добавлять привычки, отмечать выполнение за текущий день,
+автоматически считать серию и прогресс, удалять привычки с историей. Прошедшие
+дни доступны только для просмотра: дата берётся из системных часов компьютера,
+поэтому изменить историю задним числом нельзя. Данные сохраняются локально и
+восстанавливаются при следующем запуске.</p>
 <p><strong>Направления дальнейшего развития:</strong></p>
 <ol>
 <li>переход с <code>EnsureCreated</code> на миграции EF Core;</li>

@@ -193,6 +193,21 @@
                                 <Setter TargetName="Num" Property="Opacity" Value="0" />
                                 <Setter TargetName="Check" Property="Opacity" Value="1" />
                             </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bg" Property="Background" Value="#1B1D25" />
+                                <Setter TargetName="Bg" Property="BorderBrush" Value="#262935" />
+                                <Setter TargetName="Num" Property="Foreground" Value="#5F6474" />
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsChecked" Value="True" />
+                                    <Condition Property="IsEnabled" Value="False" />
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Bg" Property="Background" Value="#3A2F6B" />
+                                <Setter TargetName="Bg" Property="BorderBrush" Value="#3A2F6B" />
+                                <Setter TargetName="Num" Property="Opacity" Value="0" />
+                                <Setter TargetName="Check" Property="Opacity" Value="0.75" />
+                            </MultiTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -288,6 +303,9 @@
                                     </TextBlock>
                                     <ToggleButton Style="{StaticResource DayToggle}"
                                                   IsChecked="{Binding IsDone, Mode=OneWay}"
+                                                  IsEnabled="{Binding CanToggle}"
+                                                  ToolTip="{Binding ToggleHint}"
+                                                  ToolTipService.ShowOnDisabled="True"
                                                   Command="{Binding ToggleCommand}" />
                                 </StackPanel>
                             </DataTemplate>
@@ -453,7 +471,7 @@
                 </Border>
             </StackPanel>
 
-            <TextBlock Text="Отмечайте выполненные дни — серия считается автоматически"
+            <TextBlock Text="Отмечайте сегодняшний день — прошедшие доступны только для просмотра"
                        HorizontalAlignment="Right"
                        VerticalAlignment="Center"
                        FontSize="12"

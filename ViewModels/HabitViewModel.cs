@@ -103,6 +103,13 @@ public sealed class HabitViewModel : ObservableObject
 
     private async Task ToggleDayAsync(HabitDayViewModel day)
     {
+        // Даже если команду вызовут в обход интерфейса, прошедшие дни
+        // изменить нельзя: день должен совпадать с системной датой.
+        if (day.Date != DateOnly.FromDateTime(DateTime.Today))
+        {
+            return;
+        }
+
         var newValue = !day.IsDone;
         Apply(day, newValue);
 
