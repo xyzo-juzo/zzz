@@ -494,7 +494,10 @@
             <StackPanel HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
-                <TextBlock Text="🌱" FontSize="46" HorizontalAlignment="Center" />
+                <TextBlock Text="☹"
+                           FontFamily="Segoe UI Symbol"
+                           FontSize="46"
+                           HorizontalAlignment="Center" />
                 <TextBlock Text="Пока нет привычек"
                            FontSize="18"
                            FontWeight="SemiBold"
