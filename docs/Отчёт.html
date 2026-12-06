@@ -479,10 +479,9 @@ ORM для .NET. Он обеспечивает:</p>
 </tr>
 </tbody>
 </table>
-<p>Для удобства сдачи весь C#-код размещён в одном файле <code>HabitTracker.cs</code>.
-Границы слоёв при этом сохранены: каждый слой находится в отдельном
-пространстве имён (<code>HabitTracker.Models</code>, <code>HabitTracker.Data</code>,
-<code>HabitTracker.Services</code>, <code>HabitTracker.ViewModels</code>, <code>HabitTracker.Converters</code>).</p>
+<p>Для удобства сдачи весь C#-код размещён в одном компактном файле
+<code>HabitTracker.cs</code>. Границы слоёв при этом сохранены: классы сгруппированы по
+назначению, а общим пространством имён служит <code>HabitTracker</code>.</p>
 <h2 id="section-18">5.3. Корень композиции</h2>
 <p>Все зависимости создаются в одном месте — в <code>App.OnStartup</code>. Это упрощает
 замену реализаций и повторяет подход, принятый в промышленных приложениях
@@ -833,10 +832,10 @@ public sealed class HabitEntry
         ? &quot;Нет привычек&quot;
         : $&quot;{done} из {total} · {(int)Math.Round(done * 100.0 / total)}%&quot;;
 
-    CountText = $&quot;{total} {HabitWord(total)}&quot;;
+    CountText = $&quot;{total} {Words.Plural(total, &quot;привычка&quot;, &quot;привычки&quot;, &quot;привычек&quot;)}&quot;;
 
     var bestStreak = total == 0 ? 0 : Habits.Max(h =&gt; h.Streak);
-    BestStreakText = bestStreak == 0 ? &quot;—&quot; : $&quot;{bestStreak} {DayWord(bestStreak)}&quot;;
+    BestStreakText = bestStreak == 0 ? &quot;—&quot; : $&quot;{bestStreak} {Words.Plural(bestStreak, &quot;день&quot;, &quot;дня&quot;, &quot;дней&quot;)}&quot;;
 
     OnPropertyChanged(nameof(IsEmpty));
 }
@@ -1257,16 +1256,17 @@ ViewModel, сервисов и данных;</li>
     └── screenshots/
         └── main.png
 </code></pre>
-<p>Внутри <code>HabitTracker.cs</code> код разделён на пространства имён:</p>
+<p>Внутри <code>HabitTracker.cs</code> классы сгруппированы по слоям:</p>
 <ul>
-<li><code>HabitTracker.Models</code> — сущности <code>Habit</code>, <code>HabitEntry</code>;</li>
-<li><code>HabitTracker.Data</code> — <code>AppDbContext</code>, <code>AppDbContextFactory</code>;</li>
-<li><code>HabitTracker.Services</code> — репозиторий, диалоги, оформление окна;</li>
-<li><code>HabitTracker.ViewModels</code> — <code>MainViewModel</code>, <code>HabitViewModel</code>, <code>HabitDayViewModel</code>,
+<li>модели — <code>Habit</code>, <code>HabitEntry</code>;</li>
+<li>данные — <code>AppDbContext</code>, <code>AppDbContextFactory</code>;</li>
+<li>сервисы — репозиторий, диалоги, оформление окна;</li>
+<li>ViewModels — <code>MainViewModel</code>, <code>HabitViewModel</code>, <code>HabitDayViewModel</code>,
 <code>ObservableObject</code>, <code>AsyncRelayCommand</code>;</li>
-<li><code>HabitTracker.Converters</code> — <code>StringEqualsConverter</code>;</li>
-<li><code>HabitTracker</code> — <code>App</code> и <code>MainWindow</code>.</li>
+<li>конвертер — <code>StringEqualsConverter</code>;</li>
+<li>композиция — <code>App</code> и <code>MainWindow</code>.</li>
 </ul>
+<p>Все типы находятся в пространстве имён <code>HabitTracker</code>.</p>
 <h1 id="section-49">Приложение Б. Команды сборки и запуска</h1>
 <table>
 <thead>

@@ -1,9 +1,9 @@
 <Window x:Class="HabitTracker.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="clr-namespace:HabitTracker.ViewModels"
-        xmlns:converters="clr-namespace:HabitTracker.Converters"
-        Title="Трекер привычек"
+        xmlns:vm="clr-namespace:HabitTracker"
+        xmlns:converters="clr-namespace:HabitTracker"
+        Title="РўСЂРµРєРµСЂ РїСЂРёРІС‹С‡РµРє"
         Height="760"
         Width="1000"
         MinHeight="600"
@@ -12,18 +12,15 @@
         Background="#14151A"
         FontFamily="Segoe UI"
         Foreground="#F4F5FA">
-
     <Window.Resources>
         <SolidColorBrush x:Key="AccentBrush" Color="#7C5CFF" />
         <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F4F5FA" />
         <SolidColorBrush x:Key="TextSecondaryBrush" Color="#8B90A0" />
         <SolidColorBrush x:Key="CardBrush" Color="#1D1F27" />
         <SolidColorBrush x:Key="CardBorderBrush" Color="#2A2D3A" />
-
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
         <converters:StringEqualsConverter x:Key="StringEquals" />
-
-        <!-- Поле ввода с подсказкой -->
+        <!-- РџРѕР»Рµ РІРІРѕРґР° СЃ РїРѕРґСЃРєР°Р·РєРѕР№ -->
         <Style x:Key="InputBox" TargetType="TextBox">
             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
             <Setter Property="CaretBrush" Value="{StaticResource TextPrimaryBrush}" />
@@ -42,7 +39,7 @@
                                 Padding="14,0">
                             <Grid VerticalAlignment="Center">
                                 <TextBlock x:Name="Hint"
-                                           Text="Название привычки, например «Читать 20 минут»"
+                                           Text="РќР°Р·РІР°РЅРёРµ РїСЂРёРІС‹С‡РєРё, РЅР°РїСЂРёРјРµСЂ В«Р§РёС‚Р°С‚СЊ 20 РјРёРЅСѓС‚В»"
                                            Foreground="#5F6474"
                                            FontSize="14"
                                            IsHitTestVisible="False"
@@ -62,8 +59,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
-
-        <!-- Кнопка «Добавить» -->
+        <!-- РљРЅРѕРїРєР° В«Р”РѕР±Р°РІРёС‚СЊВ» -->
         <Style x:Key="AddButton" TargetType="Button">
             <Setter Property="Foreground" Value="White" />
             <Setter Property="FontSize" Value="14" />
@@ -91,8 +87,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
-
-        <!-- Цветовой кружок для выбора цвета привычки -->
+        <!-- Р¦РІРµС‚РѕРІРѕР№ РєСЂСѓР¶РѕРє РґР»СЏ РІС‹Р±РѕСЂР° С†РІРµС‚Р° РїСЂРёРІС‹С‡РєРё -->
         <Style x:Key="ColorSwatch" TargetType="RadioButton">
             <Setter Property="Width" Value="26" />
             <Setter Property="Height" Value="26" />
@@ -121,20 +116,19 @@
                 </Setter.Value>
             </Setter>
         </Style>
-
-        <!-- Маленькая кнопка-иконка (удалить) -->
+        <!-- РњР°Р»РµРЅСЊРєР°СЏ РєРЅРѕРїРєР°-РёРєРѕРЅРєР° (СѓРґР°Р»РёС‚СЊ) -->
         <Style x:Key="IconButton" TargetType="Button">
             <Setter Property="Width" Value="30" />
             <Setter Property="Height" Value="30" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Foreground" Value="#8B90A0" />
-            <Setter Property="ToolTip" Value="Удалить привычку" />
+            <Setter Property="ToolTip" Value="РЈРґР°Р»РёС‚СЊ РїСЂРёРІС‹С‡РєСѓ" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8">
-                            <TextBlock Text="✕"
+                            <TextBlock Text="вњ•"
                                        FontSize="13"
                                        FontWeight="SemiBold"
                                        Foreground="{TemplateBinding Foreground}"
@@ -151,8 +145,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
-
-        <!-- Кнопка-день недели -->
+        <!-- РљРЅРѕРїРєР°-РґРµРЅСЊ РЅРµРґРµР»Рё -->
         <Style x:Key="DayToggle" TargetType="ToggleButton">
             <Setter Property="Width" Value="34" />
             <Setter Property="Height" Value="34" />
@@ -174,7 +167,7 @@
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center" />
                                 <TextBlock x:Name="Check"
-                                           Text="✓"
+                                           Text="вњ“"
                                            FontSize="16"
                                            FontWeight="Bold"
                                            Foreground="White"
@@ -213,8 +206,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
-
-        <!-- Тонкий прогресс-бар -->
+        <!-- РўРѕРЅРєРёР№ РїСЂРѕРіСЂРµСЃСЃ-Р±Р°СЂ -->
         <Style x:Key="SlimProgress" TargetType="ProgressBar">
             <Setter Property="Height" Value="8" />
             <Setter Property="Template">
@@ -237,8 +229,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
-
-        <!-- Карточка одной привычки -->
+        <!-- РљР°СЂС‚РѕС‡РєР° РѕРґРЅРѕР№ РїСЂРёРІС‹С‡РєРё -->
         <DataTemplate DataType="{x:Type vm:HabitViewModel}">
             <Border Background="{StaticResource CardBrush}"
                     BorderBrush="{StaticResource CardBorderBrush}"
@@ -253,13 +244,11 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-
                     <Border Grid.Column="0"
                             Width="5"
                             CornerRadius="2.5"
                             Background="{Binding ColorHex}"
                             Margin="0,2" />
-
                     <StackPanel Grid.Column="1"
                                 Margin="14,0,18,0"
                                 VerticalAlignment="Center">
@@ -273,7 +262,6 @@
                                    Foreground="{StaticResource TextSecondaryBrush}"
                                    Margin="0,4,0,0" />
                     </StackPanel>
-
                     <ItemsControl Grid.Column="2"
                                   ItemsSource="{Binding Days}"
                                   VerticalAlignment="Center">
@@ -311,7 +299,6 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-
                     <Button Grid.Column="3"
                             Style="{StaticResource IconButton}"
                             Margin="8,0,0,0"
@@ -322,7 +309,6 @@
             </Border>
         </DataTemplate>
     </Window.Resources>
-
     <Grid Margin="30,26">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -331,11 +317,10 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-
-        <!-- Заголовок -->
+        <!-- Р—Р°РіРѕР»РѕРІРѕРє -->
         <Grid Grid.Row="0">
             <StackPanel>
-                <TextBlock Text="Трекер привычек"
+                <TextBlock Text="РўСЂРµРєРµСЂ РїСЂРёРІС‹С‡РµРє"
                            FontSize="30"
                            FontWeight="Bold"
                            Foreground="{StaticResource TextPrimaryBrush}" />
@@ -344,7 +329,6 @@
                            FontSize="14"
                            Foreground="{StaticResource TextSecondaryBrush}" />
             </StackPanel>
-
             <Border HorizontalAlignment="Right"
                     VerticalAlignment="Top"
                     Background="#1A1C24"
@@ -353,21 +337,20 @@
                     CornerRadius="12"
                     Padding="16,10">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="🔥" FontSize="18" VerticalAlignment="Center" />
+                    <TextBlock Text="рџ”Ґ" FontSize="18" VerticalAlignment="Center" />
                     <StackPanel Margin="10,0,0,0">
                         <TextBlock Text="{Binding BestStreakText}"
                                    FontSize="15"
                                    FontWeight="SemiBold"
                                    Foreground="{StaticResource TextPrimaryBrush}" />
-                        <TextBlock Text="лучшая серия"
+                        <TextBlock Text="Р»СѓС‡С€Р°СЏ СЃРµСЂРёСЏ"
                                    FontSize="11"
                                    Foreground="{StaticResource TextSecondaryBrush}" />
                     </StackPanel>
                 </StackPanel>
             </Border>
         </Grid>
-
-        <!-- Добавление привычки -->
+        <!-- Р”РѕР±Р°РІР»РµРЅРёРµ РїСЂРёРІС‹С‡РєРё -->
         <Border Grid.Row="1"
                 Margin="0,22,0,0"
                 Background="{StaticResource CardBrush}"
@@ -381,7 +364,6 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-
                 <TextBox x:Name="NameBox"
                          Style="{StaticResource InputBox}"
                          Height="44"
@@ -391,7 +373,6 @@
                         <KeyBinding Key="Enter" Command="{Binding AddHabitCommand}" />
                     </TextBox.InputBindings>
                 </TextBox>
-
                 <StackPanel Grid.Column="1"
                             Orientation="Horizontal"
                             VerticalAlignment="Center"
@@ -409,17 +390,15 @@
                     <RadioButton Style="{StaticResource ColorSwatch}" Background="#FB7185" GroupName="HabitColor" Margin="0"
                                  IsChecked="{Binding SelectedColor, Converter={StaticResource StringEquals}, ConverterParameter=#FB7185, Mode=TwoWay}" />
                 </StackPanel>
-
                 <Button Grid.Column="2"
-                        Content="Добавить"
+                        Content="Р”РѕР±Р°РІРёС‚СЊ"
                         Style="{StaticResource AddButton}"
                         Height="44"
                         MinWidth="124"
                         Command="{Binding AddHabitCommand}" />
             </Grid>
         </Border>
-
-        <!-- Прогресс на сегодня -->
+        <!-- РџСЂРѕРіСЂРµСЃСЃ РЅР° СЃРµРіРѕРґРЅСЏ -->
         <Border Grid.Row="2"
                 Margin="0,16,0,0"
                 Background="#1A1C24"
@@ -432,9 +411,8 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-
                 <Grid>
-                    <TextBlock Text="Прогресс сегодня"
+                    <TextBlock Text="РџСЂРѕРіСЂРµСЃСЃ СЃРµРіРѕРґРЅСЏ"
                                FontSize="12"
                                Foreground="{StaticResource TextSecondaryBrush}" />
                     <TextBlock Text="{Binding ProgressText}"
@@ -443,7 +421,6 @@
                                FontWeight="SemiBold"
                                Foreground="{StaticResource TextPrimaryBrush}" />
                 </Grid>
-
                 <ProgressBar Grid.Row="1"
                              Margin="0,9,0,0"
                              Minimum="0"
@@ -452,11 +429,10 @@
                              Style="{StaticResource SlimProgress}" />
             </Grid>
         </Border>
-
-        <!-- Заголовок списка -->
+        <!-- Р—Р°РіРѕР»РѕРІРѕРє СЃРїРёСЃРєР° -->
         <Grid Grid.Row="3" Margin="2,24,2,12">
             <StackPanel Orientation="Horizontal">
-                <TextBlock Text="Привычки"
+                <TextBlock Text="РџСЂРёРІС‹С‡РєРё"
                            FontSize="18"
                            FontWeight="SemiBold"
                            Foreground="{StaticResource TextPrimaryBrush}" />
@@ -470,15 +446,13 @@
                                Foreground="{StaticResource TextSecondaryBrush}" />
                 </Border>
             </StackPanel>
-
-            <TextBlock Text="Отмечайте сегодняшний день — прошедшие доступны только для просмотра"
+            <TextBlock Text="РћС‚РјРµС‡Р°Р№С‚Рµ СЃРµРіРѕРґРЅСЏС€РЅРёР№ РґРµРЅСЊ вЂ” РїСЂРѕС€РµРґС€РёРµ РґРѕСЃС‚СѓРїРЅС‹ С‚РѕР»СЊРєРѕ РґР»СЏ РїСЂРѕСЃРјРѕС‚СЂР°"
                        HorizontalAlignment="Right"
                        VerticalAlignment="Center"
                        FontSize="12"
                        Foreground="{StaticResource TextSecondaryBrush}" />
         </Grid>
-
-        <!-- Список привычек -->
+        <!-- РЎРїРёСЃРѕРє РїСЂРёРІС‹С‡РµРє -->
         <Grid Grid.Row="4">
             <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
                 <ItemsControl ItemsSource="{Binding Habits}"
@@ -490,21 +464,20 @@
                     </ItemsControl.ItemContainerStyle>
                 </ItemsControl>
             </ScrollViewer>
-
             <StackPanel HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
-                <TextBlock Text="☹"
+                <TextBlock Text="в№"
                            FontFamily="Segoe UI Symbol"
                            FontSize="46"
                            HorizontalAlignment="Center" />
-                <TextBlock Text="Пока нет привычек"
+                <TextBlock Text="РџРѕРєР° РЅРµС‚ РїСЂРёРІС‹С‡РµРє"
                            FontSize="18"
                            FontWeight="SemiBold"
                            Foreground="{StaticResource TextPrimaryBrush}"
                            HorizontalAlignment="Center"
                            Margin="0,10,0,0" />
-                <TextBlock Text="Добавьте первую привычку выше — и начните серию."
+                <TextBlock Text="Р”РѕР±Р°РІСЊС‚Рµ РїРµСЂРІСѓСЋ РїСЂРёРІС‹С‡РєСѓ РІС‹С€Рµ вЂ” Рё РЅР°С‡РЅРёС‚Рµ СЃРµСЂРёСЋ."
                            FontSize="13"
                            Foreground="{StaticResource TextSecondaryBrush}"
                            HorizontalAlignment="Center"

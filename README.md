@@ -24,13 +24,14 @@
 | Слой | Расположение | Назначение |
 | --- | --- | --- |
 | Представление | `MainWindow.xaml`, `App.xaml` | Разметка, стили, шаблоны данных, привязки |
-| ViewModel | `HabitTracker.cs`, namespace `HabitTracker.ViewModels` | Состояние экрана, команды, вычисляемые свойства |
-| Модели | `HabitTracker.cs`, namespace `HabitTracker.Models` | Сущности предметной области (`Habit`, `HabitEntry`) |
-| Сервисы | `HabitTracker.cs`, namespace `HabitTracker.Services` | Репозиторий, диалоги, оформление окна |
-| Данные | `HabitTracker.cs`, namespace `HabitTracker.Data` | `DbContext` и фабрика контекстов EF Core |
+| ViewModel | `HabitTracker.cs` | Состояние экрана, команды, вычисляемые свойства |
+| Модели | `HabitTracker.cs` | Сущности предметной области (`Habit`, `HabitEntry`) |
+| Сервисы | `HabitTracker.cs` | Репозиторий, диалоги, оформление окна |
+| Данные | `HabitTracker.cs` | `DbContext` и фабрика контекстов EF Core |
 
-Весь C#-код намеренно объединён в один файл `HabitTracker.cs`. Слои не
-перемешаны: каждый слой находится в своём пространстве имён.
+Весь C#-код намеренно объединён в один компактный файл `HabitTracker.cs`.
+Слои не перемешаны: классы сгруппированы по назначению и находятся в общем
+пространстве имён `HabitTracker`.
 
 Ключевые принципы:
 
