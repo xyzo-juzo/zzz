@@ -1,4 +1,4 @@
-// Habit Tracker РІР‚вЂќ Р Р†Р ВµРЎРѓРЎРЉ C#-Р С”Р С•Р Т‘ Р Р† Р С•Р Т‘Р Р…Р С•Р С РЎвЂћР В°Р в„–Р В»Р Вµ (MVVM + EF Core + SQLite).
+// Habit Tracker — весь C#-код в одном файле (MVVM + EF Core + SQLite).
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.ObjectModel;
@@ -154,7 +154,7 @@ public sealed class AsyncRelayCommand(Func<object?, Task> run, Func<object?, boo
 }
 public sealed class HabitDayViewModel : ObservableObject
 {
-    private static readonly string[] Weekdays = { "Р С—Р Р…", "Р Р†РЎвЂљ", "РЎРѓРЎР‚", "РЎвЂЎРЎвЂљ", "Р С—РЎвЂљ", "РЎРѓР В±", "Р Р†РЎРѓ" };
+    private static readonly string[] Weekdays = { "пн", "вт", "ср", "чт", "пт", "сб", "вс" };
     private bool _done;
     public HabitDayViewModel(DateOnly date, bool done, Func<HabitDayViewModel, Task> toggle)
     {
@@ -166,7 +166,7 @@ public sealed class HabitDayViewModel : ObservableObject
     public string DayNumber => Date.Day.ToString(CultureInfo.InvariantCulture);
     public bool IsToday => Date == DateOnly.FromDateTime(DateTime.Today);
     public bool CanToggle => IsToday;
-    public string ToggleHint => IsToday ? "Р С›РЎвЂљР СР ВµРЎвЂљР С‘РЎвЂљРЎРЉ Р Р†РЎвЂ№Р С—Р С•Р В»Р Р…Р ВµР Р…Р С‘Р Вµ Р В·Р В° РЎРѓР ВµР С–Р С•Р Т‘Р Р…РЎРЏ" : "Р СџРЎР‚Р С•РЎв‚¬Р ВµР Т‘РЎв‚¬Р С‘Р в„– Р Т‘Р ВµР Р…РЎРЉ Р С‘Р В·Р СР ВµР Р…Р С‘РЎвЂљРЎРЉ Р Р…Р ВµР В»РЎРЉР В·РЎРЏ";
+    public string ToggleHint => IsToday ? "Отметить выполнение за сегодня" : "Прошедший день изменить нельзя";
     public bool IsDone { get => _done; set => SetProperty(ref _done, value); }
     public AsyncRelayCommand ToggleCommand { get; }
 }
@@ -199,8 +199,8 @@ public sealed class HabitViewModel : ObservableObject
         }
     }
     public string StreakText => Streak == 0
-        ? "Р РЋР ВµРЎР‚Р С‘РЎРЏ Р ВµРЎвЂ°РЎвЂ Р Р…Р Вµ Р Р…Р В°РЎвЂЎР В°РЎвЂљР В°"
-        : $"СЂСџвЂќТђ {Streak} {Words.Plural(Streak, "Р Т‘Р ВµР Р…РЎРЉ", "Р Т‘Р Р…РЎРЏ", "Р Т‘Р Р…Р ВµР в„–")} Р С—Р С•Р Т‘РЎР‚РЎРЏР Т‘";
+        ? "Серия ещё не начата"
+        : $"🔥 {Streak} {Words.Plural(Streak, "день", "дня", "дней")} подряд";
     public void RefreshDays()
     {
         Days.Clear();
@@ -240,7 +240,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private readonly DispatcherTimer _timer;
     private DateTime _day = DateTime.Today;
     private bool _ready;
-    private string _name = "", _color = DefaultColor, _date = "", _best = "РІР‚вЂќ", _progress = "Р СњР ВµРЎвЂљ Р С—РЎР‚Р С‘Р Р†РЎвЂ№РЎвЂЎР ВµР С”", _count = "0 Р С—РЎР‚Р С‘Р Р†РЎвЂ№РЎвЂЎР ВµР С”";
+    private string _name = "", _color = DefaultColor, _date = "", _best = "—", _progress = "Нет привычек", _count = "0 привычек";
     private double _today;
     public MainViewModel(IHabitRepository repo, IDialogService dialogs)
     {
@@ -271,7 +271,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             foreach (var h in await _repository.GetHabitsAsync()) Habits.Add(CreateHabitViewModel(h));
             RefreshSummary();
         }
-        catch (Exception ex) { _dialogs.ShowError("Р СњР Вµ РЎС“Р Т‘Р В°Р В»Р С•РЎРѓРЎРЉ Р В·Р В°Р С–РЎР‚РЎС“Р В·Р С‘РЎвЂљРЎРЉ Р Т‘Р В°Р Р…Р Р…РЎвЂ№Р Вµ", ex.Message); }
+        catch (Exception ex) { _dialogs.ShowError("Не удалось загрузить данные", ex.Message); }
         finally { _ready = true; AddHabitCommand.RaiseCanExecuteChanged(); }
     }
     public void Dispose() { _timer.Stop(); _timer.Tick -= OnTick; }
@@ -284,20 +284,20 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     }
     private async Task DeleteHabitAsync(HabitViewModel h)
     {
-        if (!_dialogs.Confirm("Р Р€Р Т‘Р В°Р В»Р ВµР Р…Р С‘Р Вµ Р С—РЎР‚Р С‘Р Р†РЎвЂ№РЎвЂЎР С”Р С‘", $"Р Р€Р Т‘Р В°Р В»Р С‘РЎвЂљРЎРЉ Р С—РЎР‚Р С‘Р Р†РЎвЂ№РЎвЂЎР С”РЎС“ Р’В«{h.Name}Р’В»? Р вЂ™РЎРѓРЎРЏ Р С‘РЎРѓРЎвЂљР С•РЎР‚Р С‘РЎРЏ Р С•РЎвЂљР СР ВµРЎвЂљР С•Р С” Р В±РЎС“Р Т‘Р ВµРЎвЂљ Р С—Р С•РЎвЂљР ВµРЎР‚РЎРЏР Р…Р В°.")) return;
+        if (!_dialogs.Confirm("Удаление привычки", $"Удалить привычку «{h.Name}»? Вся история отметок будет потеряна.")) return;
         await _repository.DeleteHabitAsync(h.Id); Habits.Remove(h); RefreshSummary();
     }
     private void RefreshSummary()
     {
         var total = Habits.Count; var done = Habits.Count(h => h.IsCompletedToday);
         TodayProgress = total == 0 ? 0 : done * 100.0 / total;
-        ProgressText = total == 0 ? "Р СњР ВµРЎвЂљ Р С—РЎР‚Р С‘Р Р†РЎвЂ№РЎвЂЎР ВµР С”" : $"{done} Р С‘Р В· {total} Р’В· {(int)Math.Round(done * 100.0 / total)}%";
-        CountText = $"{total} {Words.Plural(total, "Р С—РЎР‚Р С‘Р Р†РЎвЂ№РЎвЂЎР С”Р В°", "Р С—РЎР‚Р С‘Р Р†РЎвЂ№РЎвЂЎР С”Р С‘", "Р С—РЎР‚Р С‘Р Р†РЎвЂ№РЎвЂЎР ВµР С”")}";
+        ProgressText = total == 0 ? "Нет привычек" : $"{done} из {total} · {(int)Math.Round(done * 100.0 / total)}%";
+        CountText = $"{total} {Words.Plural(total, "привычка", "привычки", "привычек")}";
         var best = total == 0 ? 0 : Habits.Max(h => h.Streak);
-        BestStreakText = best == 0 ? "РІР‚вЂќ" : $"{best} {Words.Plural(best, "Р Т‘Р ВµР Р…РЎРЉ", "Р Т‘Р Р…РЎРЏ", "Р Т‘Р Р…Р ВµР в„–")}";
+        BestStreakText = best == 0 ? "—" : $"{best} {Words.Plural(best, "день", "дня", "дней")}";
         OnPropertyChanged(nameof(IsEmpty));
     }
-    private void UpdateDateText() => DateText = $"Р РЋР ВµР С–Р С•Р Т‘Р Р…РЎРЏ Р’В· {DateTime.Now.ToString("dddd, d MMMM", Russian)}";
+    private void UpdateDateText() => DateText = $"Сегодня · {DateTime.Now.ToString("dddd, d MMMM", Russian)}";
     private void OnTick(object? sender, EventArgs e)
     {
         if (DateTime.Today == _day) return;
@@ -305,7 +305,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         foreach (var h in Habits) h.RefreshDays();
         UpdateDateText(); RefreshSummary();
     }
-    private void ShowError(Exception ex) => _dialogs.ShowError("Р С›РЎв‚¬Р С‘Р В±Р С”Р В° Р В±Р В°Р В·РЎвЂ№ Р Т‘Р В°Р Р…Р Р…РЎвЂ№РЎвЂ¦", ex.Message);
+    private void ShowError(Exception ex) => _dialogs.ShowError("Ошибка базы данных", ex.Message);
 }
 public sealed class StringEqualsConverter : IValueConverter
 {
@@ -328,7 +328,7 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Р СњР Вµ РЎС“Р Т‘Р В°Р В»Р С•РЎРѓРЎРЉ Р В·Р В°Р С—РЎС“РЎРѓРЎвЂљР С‘РЎвЂљРЎРЉ Р С—РЎР‚Р С‘Р В»Р С•Р В¶Р ВµР Р…Р С‘Р Вµ:\n{ex.Message}", "Р СћРЎР‚Р ВµР С”Р ВµРЎР‚ Р С—РЎР‚Р С‘Р Р†РЎвЂ№РЎвЂЎР ВµР С”", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show($"Не удалось запустить приложение:\n{ex.Message}", "Трекер привычек", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
         }
     }
