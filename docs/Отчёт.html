@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Курсовая работа — Трекер привычек</title>
+<style>
+    @page { size: A4; margin: 20mm 15mm 20mm 25mm; }
+    html { background: #e9e9e9; }
+    body {
+        box-sizing: border-box;
+        max-width: 210mm;
+        margin: 0 auto;
+        padding: 20mm 15mm 20mm 25mm;
+        background: #fff;
+        color: #000;
+        font-family: "Times New Roman", Times, serif;
+        font-size: 14pt;
+        line-height: 1.5;
+    }
+    h1 {
+        margin: 24pt 0 12pt;
+        font-size: 18pt;
+        line-height: 1.3;
+        text-align: center;
+        text-transform: uppercase;
+        page-break-after: avoid;
+    }
+    h2 {
+        margin: 18pt 0 8pt;
+        font-size: 16pt;
+        line-height: 1.3;
+        page-break-after: avoid;
+    }
+    h3 { margin: 14pt 0 6pt; font-size: 14pt; page-break-after: avoid; }
+    p { margin: 0 0 6pt; text-align: justify; text-indent: 1.25cm; }
+    ul, ol { margin: 0 0 8pt 1.25cm; padding-left: 18pt; }
+    li { margin-bottom: 3pt; text-align: justify; }
+    table {
+        width: 100%;
+        margin: 8pt 0 12pt;
+        border-collapse: collapse;
+        font-size: 12pt;
+        line-height: 1.25;
+    }
+    th, td { border: 1px solid #000; padding: 4pt 6pt; vertical-align: top; text-align: left; }
+    th { background: #ececec; font-weight: bold; }
+    pre {
+        margin: 8pt 0 12pt;
+        padding: 8pt 10pt;
+        border: 1px solid #c8c8c8;
+        background: #f5f5f5;
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 10.5pt;
+        line-height: 1.25;
+        white-space: pre-wrap;
+        page-break-inside: avoid;
+    }
+    code { font-family: Consolas, "Courier New", monospace; font-size: 0.92em; }
+    p code, li code, td code { background: #f2f2f2; padding: 0 2pt; }
+    img { max-width: 100%; display: block; margin: 10pt auto; }
+    blockquote { margin: 8pt 1.25cm; padding-left: 10pt; border-left: 3px solid #999; color: #333; }
+    a { color: #0645ad; text-decoration: none; }
+    div[align="center"] p { text-align: center; text-indent: 0; margin: 0 0 4pt; }
+    div[align="center"] { margin-top: 30mm; }
+    hr { border: 0; border-top: 1px solid #ccc; margin: 12pt 0; }
+    @media print {
+        html { background: #fff; }
+        body { max-width: none; margin: 0; padding: 0; }
+    }
+</style>
+</head>
+<body>
+<div align="center">
+<p>Министерство науки и высшего образования Российской Федерации</p>
+<p>[Наименование образовательной организации]</p>
+<p>[Факультет / кафедра]</p>
+<p><br><br><br></p>
+<p><strong>КУРСОВАЯ РАБОТА</strong></p>
+<p>по дисциплине «Разработка программных модулей»</p>
+<br>
+<p><strong>Тема: «Разработка десктопного приложения „Трекер привычек“ на C# с использованием WPF, паттерна MVVM и базы данных»</strong></p>
+<p><br><br><br></p>
+<p>Выполнил: [ФИО студента], группа [номер группы]</p>
+<p>Проверил: [ФИО преподавателя]</p>
+<p><br><br><br></p>
+<p>[Город] — 2026</p>
+</div>
+<div style="page-break-after: always;"></div>
+<h1 id="section">Содержание</h1>
+<ol>
+<li>Введение</li>
+<li>Анализ предметной области</li>
+<li>Требования к приложению</li>
+<li>Выбор технологий и инструментов</li>
+<li>Архитектура приложения</li>
+<li>Проектирование базы данных</li>
+<li>Реализация приложения</li>
+<li>Тестирование</li>
+<li>Руководство пользователя</li>
+<li>Заключение</li>
+<li>Список использованных источников</li>
+<li>Приложение А. Структура проекта</li>
+<li>Приложение Б. Команды сборки и запуска</li>
+</ol>
+<div style="page-break-after: always;"></div>
+<h1 id="section-1">1. Введение</h1>
+<p>Современный ритм жизни требует от человека высокой самоорганизации. Многие
+полезные изменения — регулярные занятия спортом, чтение, изучение иностранного
+языка, соблюдение режима сна — достигаются не разовым усилием, а повторением
+действия изо дня в день. Для формирования и поддержания таких действий удобно
+использовать трекер привычек: программу, в которой пользователь создаёт список
+привычек и ежедневно отмечает их выполнение.</p>
+<p>Актуальность темы обусловлена тем, что существующие решения чаще всего
+являются мобильными или облачными сервисами. Они требуют регистрации, постоянного
+подключения к сети и передают персональные данные на сторонние серверы. Для
+учебных и личных задач востребовано простое офлайн-приложение для настольного
+компьютера, которое хранит данные локально, быстро запускается и не зависит от
+внешних сервисов. Кроме того, разработка такого приложения позволяет на практике
+освоить ключевые для промышленной разработки технологии: платформу .NET, WPF,
+архитектурный паттерн MVVM и объектно-реляционное отображение (ORM).</p>
+<p><strong>Цель работы</strong> — разработать десктопное приложение «Трекер привычек» на языке
+C# с использованием WPF, архитектурного паттерна MVVM и базы данных.</p>
+<p>Для достижения цели необходимо решить следующие <strong>задачи</strong>:</p>
+<ol>
+<li>проанализировать предметную область и существующие аналоги;</li>
+<li>сформулировать функциональные и нефункциональные требования;</li>
+<li>спроектировать архитектуру приложения и схему базы данных;</li>
+<li>реализовать модели, слой доступа к данным и слой представления;</li>
+<li>обеспечить сохранение истории отметок в базе данных;</li>
+<li>провести тестирование и подготовить документацию.</li>
+</ol>
+<p><strong>Объект исследования</strong> — процесс отслеживания ежедневных привычек.</p>
+<p><strong>Предмет исследования</strong> — программные средства и архитектурные решения для
+реализации десктопного трекера привычек.</p>
+<p><strong>Методы исследования</strong>: анализ предметной области, объектно-ориентированное
+проектирование, архитектурное моделирование, разработка на C#, тестирование
+программного продукта.</p>
+<p><strong>Практическая значимость</strong> заключается в создании готового локального
+приложения, которое можно использовать без подключения к интернету, а также в
+демонстрации полного цикла разработки: от требований до тестирования и
+документирования.</p>
+<p>Работа состоит из введения, девяти основных разделов, заключения, списка
+источников и двух приложений.</p>
+<div style="page-break-after: always;"></div>
+<h1 id="section-2">2. Анализ предметной области</h1>
+<h2 id="section-3">2.1. Основные понятия</h2>
+<p>В рамках предметной области используются следующие понятия:</p>
+<ul>
+<li><strong>привычка</strong> — регулярно повторяемое действие, которое пользователь хочет
+отслеживать (например, «Читать 20 минут»);</li>
+<li><strong>отметка</strong> — факт выполнения привычки за конкретный календарный день;</li>
+<li><strong>серия</strong> (<em>streak</em>) — количество дней подряд, в которые привычка выполнялась;</li>
+<li><strong>прогресс за сегодня</strong> — доля привычек, отмеченных выполненными в текущий день;</li>
+<li><strong>недельная полоска</strong> — семь последних дней, включая сегодняшний, для быстрой
+отметки выполнения.</li>
+</ul>
+<p>Серия является важным мотивационным показателем: пользователь стремится не
+прерывать цепочку. Поэтому приложение должно считать серию автоматически и
+показывать её рядом с каждой привычкой.</p>
+<h2 id="section-4">2.2. Сценарии использования</h2>
+<p>Типичный сценарий работы пользователя выглядит так:</p>
+<ol>
+<li>пользователь запускает приложение и видит список привычек;</li>
+<li>добавляет новую привычку, задавая название и цвет;</li>
+<li>ежедневно отмечает выполненные привычки в недельной полоске;</li>
+<li>наблюдает, как растёт серия и прогресс за день;</li>
+<li>при необходимости удаляет привычку вместе с историей.</li>
+</ol>
+<p>Приложение не предполагает многопользовательской работы, авторизации и
+сетевого взаимодействия: это персональный локальный инструмент.</p>
+<h2 id="section-5">2.3. Обзор существующих решений</h2>
+<table>
+<thead>
+<tr>
+<th>Решение</th>
+<th>Платформа</th>
+<th>Сильные стороны</th>
+<th>Ограничения</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Habitica</td>
+<td>веб, мобильные</td>
+<td>игровые механики, сообщество</td>
+<td>требуется аккаунт и сеть, избыточность</td>
+</tr>
+<tr>
+<td>Loop Habit Tracker</td>
+<td>Android</td>
+<td>открытый код, офлайн, графики</td>
+<td>только мобильная платформа</td>
+</tr>
+<tr>
+<td>Streaks</td>
+<td>iOS</td>
+<td>качественный интерфейс, интеграция с Health</td>
+<td>закрытый код, только Apple</td>
+</tr>
+<tr>
+<td>Google Keep / заметки</td>
+<td>веб, мобильные</td>
+<td>простота</td>
+<td>нет серий и статистики привычек</td>
+</tr>
+</tbody>
+</table>
+<p>Общие недостатки облачных и мобильных решений для рассматриваемой задачи —
+необходимость регистрации, зависимость от сети и отсутствие полноценной
+десктопной версии. Следовательно, разработка локального WPF-приложения
+обоснована.</p>
+<h2 id="section-6">2.4. Выводы по разделу</h2>
+<p>Предметная область включает привычки и отметки о их выполнении. Ключевыми
+сущностями являются «привычка» и «отметка за день», а ключевыми вычисляемыми
+показателями — серия и прогресс за сегодня. Эти выводы положены в основу
+требований и модели данных.</p>
+<div style="page-break-after: always;"></div>
+<h1 id="section-7">3. Требования к приложению</h1>
+<h2 id="section-8">3.1. Функциональные требования</h2>
+<table>
+<thead>
+<tr>
+<th>Код</th>
+<th>Требование</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td>Приложение должно отображать список привычек с названием, цветом и серией</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Пользователь должен иметь возможность добавить привычку, указав название и цвет</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>Название привычки не должно быть пустым; максимальная длина — 60 символов</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>Приложение должно показывать семь последних дней и позволять отмечать/снимать выполнение</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Серия должна пересчитываться автоматически после каждой отметки</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>Приложение должно показывать прогресс за сегодня и лучшую серию</td>
+</tr>
+<tr>
+<td>F7</td>
+<td>Пользователь должен иметь возможность удалить привычку с подтверждением</td>
+</tr>
+<tr>
+<td>F8</td>
+<td>Все изменения должны сохраняться в локальной базе данных и восстанавливаться при запуске</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-9">3.2. Нефункциональные требования</h2>
+<table>
+<thead>
+<tr>
+<th>Код</th>
+<th>Требование</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N1</td>
+<td>Приложение работает под управлением Windows 10/11</td>
+</tr>
+<tr>
+<td>N2</td>
+<td>Данные хранятся локально, без передачи по сети</td>
+</tr>
+<tr>
+<td>N3</td>
+<td>Интерфейс должен оставаться отзывчивым: операции с БД выполняются асинхронно</td>
+</tr>
+<tr>
+<td>N4</td>
+<td>Ошибки базы данных не должны приводить к аварийному завершению приложения</td>
+</tr>
+<tr>
+<td>N5</td>
+<td>Код должен быть разделён по слоям в соответствии с паттерном MVVM</td>
+</tr>
+<tr>
+<td>N6</td>
+<td>Проект должен собираться стандартными средствами .NET SDK без дополнительных зависимостей</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-10">3.3. Варианты использования</h2>
+<table>
+<thead>
+<tr>
+<th>Код</th>
+<th>Вариант использования</th>
+<th>Актор</th>
+<th>Результат</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UC1</td>
+<td>Добавить привычку</td>
+<td>Пользователь</td>
+<td>Новая запись в списке и в БД</td>
+</tr>
+<tr>
+<td>UC2</td>
+<td>Отметить выполнение дня</td>
+<td>Пользователь</td>
+<td>Отметка сохранена, серия и прогресс обновлены</td>
+</tr>
+<tr>
+<td>UC3</td>
+<td>Снять отметку</td>
+<td>Пользователь</td>
+<td>Отметка удалена, показатели пересчитаны</td>
+</tr>
+<tr>
+<td>UC4</td>
+<td>Удалить привычку</td>
+<td>Пользователь</td>
+<td>Привычка и её история удалены после подтверждения</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-11">3.4. Бизнес-правила</h2>
+<ul>
+<li><strong>BR1.</strong> Серия считается от сегодняшнего дня; если сегодня привычка ещё не
+отмечена, отсчёт начинается со вчерашнего дня. Это не позволяет серии
+«обнуляться» утром до того, как пользователь успел поставить отметку.</li>
+<li><strong>BR2.</strong> За один день по одной привычке может существовать не более одной
+отметки.</li>
+<li><strong>BR3.</strong> При удалении привычки все её отметки удаляются каскадно.</li>
+<li><strong>BR4.</strong> Недельная полоска всегда содержит ровно семь дней и заканчивается
+сегодняшним днём.</li>
+</ul>
+<h2 id="section-12">3.5. Требования к интерфейсу</h2>
+<p>Интерфейс должен быть тёмным, контрастным и не перегруженным. Основные элементы:
+шапка с датой и лучшей серией, панель добавления, карточка прогресса, список
+карточек привычек и пустое состояние для случая, когда привычек ещё нет. Все
+действия должны быть доступны мышью; добавление привычки также должно работать
+по клавише Enter.</p>
+<div style="page-break-after: always;"></div>
+<h1 id="section-13">4. Выбор технологий и инструментов</h1>
+<h2 id="c.net">4.1. Язык C# и платформа .NET</h2>
+<p>C# выбран как основной язык дисциплины и как зрелый объектно-ориентированный
+язык с богатой стандартной библиотекой. Проект использует <strong>.NET 11</strong> и
+целевую платформу <code>net11.0-windows</code>, что даёт доступ к актуальным версиям
+языка, асинхронному программированию (<code>async</code>/<code>await</code>), LINQ и кроссплатформенной
+экосистеме пакетов NuGet.</p>
+<h2 id="wpf">4.2. WPF</h2>
+<p><strong>Windows Presentation Foundation</strong> выбран по следующим причинам:</p>
+<ul>
+<li>декларативное описание интерфейса на XAML;</li>
+<li>развитая система привязок (data binding), соответствующая MVVM;</li>
+<li>шаблоны данных и стили позволяют переиспользовать разметку карточки привычки;</li>
+<li>поддержка команд <code>ICommand</code> и уведомлений <code>INotifyPropertyChanged</code>;</li>
+<li>нативная интеграция с Windows и оформлением окна.</li>
+</ul>
+<p>Альтернативы (Windows Forms, WinUI 3, Avalonia) либо хуже подходят для MVVM,
+либо требуют дополнительных runtime-компонентов.</p>
+<h2 id="mvvm">4.3. Архитектурный паттерн MVVM</h2>
+<p>MVVM разделяет приложение на три части:</p>
+<ul>
+<li><strong>Model</strong> — сущности и правила предметной области;</li>
+<li><strong>View</strong> — разметка и визуальные элементы;</li>
+<li><strong>ViewModel</strong> — состояние экрана и команды, независимые от конкретных
+визуальных элементов.</li>
+</ul>
+<p>Такое разделение упрощает сопровождение и тестирование: логику ViewModel можно
+проверять без запуска окна.</p>
+<h2 id="entity-framework-core-sqlite">4.4. Entity Framework Core и SQLite</h2>
+<p>Для доступа к данным используется <strong>Entity Framework Core 11</strong> — современный
+ORM для .NET. Он обеспечивает:</p>
+<ul>
+<li>отображение классов C# на таблицы;</li>
+<li>LINQ-запросы вместо ручного SQL;</li>
+<li>отслеживание изменений и каскадные операции;</li>
+<li>переносимость между СУБД.</li>
+</ul>
+<p>В качестве СУБД выбрана <strong>SQLite</strong>: она не требует установки сервера, хранит все
+данные в одном файле, поддерживается EF Core и идеально подходит для локального
+десктопного приложения.</p>
+<table>
+<thead>
+<tr>
+<th>Критерий</th>
+<th>JSON-файл</th>
+<th>ADO.NET + SQL</th>
+<th>EF Core + SQLite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Целостность данных</td>
+<td>нет</td>
+<td>вручную</td>
+<td>внешние ключи, индексы</td>
+</tr>
+<tr>
+<td>Запросы</td>
+<td>ручной разбор</td>
+<td>SQL-строки</td>
+<td>LINQ</td>
+</tr>
+<tr>
+<td>Транзакции</td>
+<td>нет</td>
+<td>вручную</td>
+<td>поддерживаются</td>
+</tr>
+<tr>
+<td>Скорость разработки</td>
+<td>высокая</td>
+<td>средняя</td>
+<td>высокая</td>
+</tr>
+<tr>
+<td>Соответствие теме</td>
+<td>частично</td>
+<td>да</td>
+<td>да</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-14">4.5. Инструменты разработки</h2>
+<ul>
+<li>.NET SDK 11.0.100;</li>
+<li>Visual Studio 2022/2026 либо Visual Studio Code с расширением C#;</li>
+<li>Git и GitHub — для хранения исходного кода;</li>
+<li>встроенные средства <code>dotnet build</code> и <code>dotnet run</code>.</li>
+</ul>
+<div style="page-break-after: always;"></div>
+<h1 id="section-15">5. Архитектура приложения</h1>
+<h2 id="section-16">5.1. Общая схема</h2>
+<p>Приложение построено по слоям. Зависимости направлены «сверху вниз»: слой
+представления знает о ViewModel, ViewModel — о контракте репозитория, а слой
+данных — о EF Core. При этом ViewModel не зависит от WPF-окон и от конкретной
+СУБД.</p>
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│                        View (WPF/XAML)                      │
+│  MainWindow.xaml: стили, DataTemplate, привязки, команды    │
+└───────────────────────────┬─────────────────────────────────┘
+                            │ binding / ICommand
+┌───────────────────────────▼─────────────────────────────────┐
+│                         ViewModels                          │
+│  MainViewModel, HabitViewModel, HabitDayViewModel           │
+│  ObservableObject, AsyncRelayCommand                        │
+└───────────────┬───────────────────────────┬─────────────────┘
+                │ IHabitRepository          │ IDialogService
+┌───────────────▼─────────────────┐ ┌───────▼─────────────────┐
+│ Services: HabitRepository       │ │ DialogService           │
+└───────────────┬─────────────────┘ └─────────────────────────┘
+                │ EF Core
+┌───────────────▼─────────────────┐
+│ Data: AppDbContext, фабрика     │
+└───────────────┬─────────────────┘
+                │
+┌───────────────▼─────────────────┐
+│        SQLite: habits.db        │
+└─────────────────────────────────┘
+</code></pre>
+<h2 id="section-17">5.2. Состав слоёв</h2>
+<table>
+<thead>
+<tr>
+<th>Слой</th>
+<th>Компоненты</th>
+<th>Ответственность</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Представление</td>
+<td><code>App.xaml</code>, <code>MainWindow.xaml</code>, <code>StringEqualsConverter</code></td>
+<td>Отображение данных, ввод, визуальные состояния</td>
+</tr>
+<tr>
+<td>ViewModel</td>
+<td><code>MainViewModel</code>, <code>HabitViewModel</code>, <code>HabitDayViewModel</code></td>
+<td>Состояние экрана, команды, вычисления</td>
+</tr>
+<tr>
+<td>Инфраструктура MVVM</td>
+<td><code>ObservableObject</code>, <code>AsyncRelayCommand</code></td>
+<td>Уведомления и команды</td>
+</tr>
+<tr>
+<td>Сервисы</td>
+<td><code>IHabitRepository</code>, <code>HabitRepository</code>, <code>IDialogService</code>, <code>DialogService</code></td>
+<td>Доступ к данным и диалоги</td>
+</tr>
+<tr>
+<td>Модель</td>
+<td><code>Habit</code>, <code>HabitEntry</code></td>
+<td>Сущности предметной области</td>
+</tr>
+<tr>
+<td>Данные</td>
+<td><code>AppDbContext</code>, <code>AppDbContextFactory</code></td>
+<td>Отображение модели на БД</td>
+</tr>
+<tr>
+<td>Композиция</td>
+<td><code>App.xaml.cs</code></td>
+<td>Создание и связывание объектов</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-18">5.3. Корень композиции</h2>
+<p>Все зависимости создаются в одном месте — в <code>App.OnStartup</code>. Это упрощает
+замену реализаций и повторяет подход, принятый в промышленных приложениях
+(ручной dependency injection без внешнего контейнера).</p>
+<pre><code class="language-csharp">var dataDirectory = Path.Combine(
+    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+    &quot;HabitTracker&quot;);
+
+var databasePath = Path.Combine(dataDirectory, &quot;habits.db&quot;);
+var contextFactory = new AppDbContextFactory(databasePath);
+
+using (var db = contextFactory.CreateDbContext())
+{
+    db.Database.EnsureCreated();
+}
+
+var repository = new HabitRepository(contextFactory);
+var dialogs = new DialogService();
+_mainViewModel = new MainViewModel(repository, dialogs);
+
+var window = new MainWindow(_mainViewModel);
+MainWindow = window;
+window.Show();
+</code></pre>
+<h2 id="section-19">5.4. Взаимодействие компонентов</h2>
+<p>Последовательность обработки отметки дня:</p>
+<ol>
+<li>пользователь нажимает кнопку дня в карточке привычки;</li>
+<li><code>ToggleButton</code> вызывает <code>ToggleCommand</code> объекта <code>HabitDayViewModel</code>;</li>
+<li>команда передаёт управление методу <code>HabitViewModel.ToggleDayAsync</code>;</li>
+<li>ViewModel оптимистично обновляет интерфейс и вызывает репозиторий;</li>
+<li><code>HabitRepository</code> через <code>AppDbContext</code> добавляет или удаляет запись
+в таблице <code>HabitEntries</code>;</li>
+<li>после успешного сохранения пересчитываются серия и сводка;</li>
+<li>при ошибке изменение откатывается, пользователь видит сообщение.</li>
+</ol>
+<h2 id="section-20">5.5. Преимущества выбранной архитектуры</h2>
+<ul>
+<li><strong>Тестируемость.</strong> ViewModel тестируется с подставным <code>IDialogService</code> и
+реальным или фиктивным репозиторием.</li>
+<li><strong>Заменяемость.</strong> Достаточно реализовать <code>IHabitRepository</code> иначе, чтобы
+перейти на другую СУБД или облако.</li>
+<li><strong>Отсутствие логики в code-behind.</strong> Окно отвечает только за представление.</li>
+<li><strong>Повторное использование.</strong> Один <code>DataTemplate</code> описывает все карточки
+привычек.</li>
+</ul>
+<div style="page-break-after: always;"></div>
+<h1 id="section-21">6. Проектирование базы данных</h1>
+<h2 id="section-22">6.1. Сущности и связи</h2>
+<p>Предметная область описывается двумя сущностями:</p>
+<ul>
+<li><strong>Habit</strong> — привычка;</li>
+<li><strong>HabitEntry</strong> — отметка о выполнении привычки за конкретный день.</li>
+</ul>
+<p>Связь между ними — «один ко многим»: одна привычка имеет много отметок, каждая
+отметка принадлежит ровно одной привычке.</p>
+<pre><code>┌──────────────────────┐          ┌──────────────────────────┐
+│        Habits        │ 1      N │       HabitEntries       │
+├──────────────────────┤◄─────────├──────────────────────────┤
+│ Id        INTEGER PK │          │ Id        INTEGER PK     │
+│ Name      TEXT       │          │ HabitId   INTEGER FK     │
+│ ColorHex  TEXT       │          │ Date      TEXT           │
+│ CreatedAt TEXT       │          └──────────────────────────┘
+└──────────────────────┘
+</code></pre>
+<h2 id="section-23">6.2. Описание таблиц</h2>
+<p><strong>Таблица Habits</strong></p>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Тип SQLite</th>
+<th>Ограничения</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Id</td>
+<td>INTEGER</td>
+<td>PRIMARY KEY AUTOINCREMENT</td>
+<td>Идентификатор</td>
+</tr>
+<tr>
+<td>Name</td>
+<td>TEXT</td>
+<td>NOT NULL, max 60</td>
+<td>Название привычки</td>
+</tr>
+<tr>
+<td>ColorHex</td>
+<td>TEXT</td>
+<td>NOT NULL, max 9</td>
+<td>Цвет в формате <code>#RRGGBB</code></td>
+</tr>
+<tr>
+<td>CreatedAt</td>
+<td>TEXT</td>
+<td>NOT NULL</td>
+<td>Дата создания (UTC)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Таблица HabitEntries</strong></p>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Тип SQLite</th>
+<th>Ограничения</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Id</td>
+<td>INTEGER</td>
+<td>PRIMARY KEY AUTOINCREMENT</td>
+<td>Идентификатор отметки</td>
+</tr>
+<tr>
+<td>HabitId</td>
+<td>INTEGER</td>
+<td>NOT NULL, FK → Habits.Id, ON DELETE CASCADE</td>
+<td>Привычка</td>
+</tr>
+<tr>
+<td>Date</td>
+<td>TEXT</td>
+<td>NOT NULL</td>
+<td>Дата выполнения</td>
+</tr>
+</tbody>
+</table>
+<p>Дополнительно создаётся уникальный индекс <code>(HabitId, Date)</code>, который на уровне
+базы данных запрещает две отметки одной привычки за один день.</p>
+<h2 id="ef-core">6.3. Конфигурация в EF Core</h2>
+<p>Модель настраивается в <code>AppDbContext.OnModelCreating</code> с помощью Fluent API:</p>
+<pre><code class="language-csharp">var habit = modelBuilder.Entity&lt;Habit&gt;();
+habit.ToTable(&quot;Habits&quot;);
+habit.HasKey(h =&gt; h.Id);
+habit.Property(h =&gt; h.Name).HasMaxLength(60).IsRequired();
+habit.Property(h =&gt; h.ColorHex).HasMaxLength(9).IsRequired();
+habit.HasMany(h =&gt; h.Entries)
+    .WithOne(e =&gt; e.Habit)
+    .HasForeignKey(e =&gt; e.HabitId)
+    .OnDelete(DeleteBehavior.Cascade);
+
+var entry = modelBuilder.Entity&lt;HabitEntry&gt;();
+entry.ToTable(&quot;HabitEntries&quot;);
+entry.HasKey(e =&gt; e.Id);
+entry.HasIndex(e =&gt; new { e.HabitId, e.Date }).IsUnique();
+entry.Property(e =&gt; e.Date).IsRequired();
+</code></pre>
+<p>Тип <code>DateOnly</code> отображается EF Core в SQLite как текст в формате ISO
+<code>yyyy-MM-dd</code>. Это удобно для сравнения дат и не зависит от часового пояса.</p>
+<h2 id="section-24">6.4. Хранение и инициализация</h2>
+<p>Файл базы данных располагается по пути:</p>
+<pre><code>%LOCALAPPDATA%\HabitTracker\habits.db
+</code></pre>
+<p>Использование папки <code>LocalApplicationData</code> соответствует рекомендациям Windows
+для локальных данных приложения и не требует прав администратора.</p>
+<p>При первом запуске вызывается <code>Database.EnsureCreated()</code>, который создаёт файл,
+таблицы и индекс. Для учебного проекта этого достаточно. При дальнейшем
+развитии рекомендуется перейти на миграции EF Core, чтобы обновлять схему без
+потери данных.</p>
+<h2 id="section-25">6.5. Целостность данных</h2>
+<p>Целостность обеспечивается на трёх уровнях:</p>
+<ol>
+<li><strong>Ограничения схемы</strong> — <code>NOT NULL</code>, первичные и внешние ключи, уникальный
+индекс.</li>
+<li><strong>Логика репозитория</strong> — перед вставкой отметки проверяется её наличие.</li>
+<li><strong>Логика ViewModel</strong> — невозможность добавить пустое название, откат
+интерфейса при ошибке сохранения.</li>
+</ol>
+<div style="page-break-after: always;"></div>
+<h1 id="section-26">7. Реализация приложения</h1>
+<h2 id="section-27">7.1. Модели предметной области</h2>
+<p>Модели не содержат логики интерфейса и представляют собой простые классы —
+сущности EF Core.</p>
+<pre><code class="language-csharp">public sealed class Habit
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string ColorHex { get; set; } = &quot;#7C5CFF&quot;;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public List&lt;HabitEntry&gt; Entries { get; set; } = new();
+}
+
+public sealed class HabitEntry
+{
+    public int Id { get; set; }
+    public int HabitId { get; set; }
+    public Habit? Habit { get; set; }
+    public DateOnly Date { get; set; }
+}
+</code></pre>
+<h2 id="section-28">7.2. Контекст базы данных и фабрика</h2>
+<p><code>AppDbContext</code> наследуется от <code>DbContext</code> и предоставляет два набора сущностей.
+Фабрика создаёт контексты с одинаковой строкой подключения. Для WPF удобно
+создавать короткоживущий контекст на каждую операцию: это исключает накопление
+отслеживаемых сущностей и конфликты при параллельных запросах.</p>
+<pre><code class="language-csharp">public sealed class AppDbContextFactory : IDbContextFactory&lt;AppDbContext&gt;
+{
+    private readonly DbContextOptions&lt;AppDbContext&gt; _options;
+
+    public AppDbContextFactory(string databasePath)
+    {
+        var fullPath = Path.GetFullPath(databasePath);
+        var connectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = fullPath,
+        }.ToString();
+
+        _options = new DbContextOptionsBuilder&lt;AppDbContext&gt;()
+            .UseSqlite(connectionString)
+            .Options;
+    }
+
+    public AppDbContext CreateDbContext() =&gt; new(_options);
+}
+</code></pre>
+<h2 id="section-29">7.3. Репозиторий</h2>
+<p>Репозиторий инкапсулирует все операции с базой данных и реализует интерфейс
+<code>IHabitRepository</code>. Благодаря интерфейсу ViewModel не зависит от EF Core.</p>
+<pre><code class="language-csharp">public async Task&lt;IReadOnlyList&lt;Habit&gt;&gt; GetHabitsAsync(
+    CancellationToken cancellationToken = default)
+{
+    await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
+
+    return await db.Habits
+        .AsNoTracking()
+        .Include(h =&gt; h.Entries)
+        .OrderByDescending(h =&gt; h.CreatedAt)
+        .ToListAsync(cancellationToken);
+}
+</code></pre>
+<p>Метод <code>SetEntryAsync</code> реализует идемпотентную установку отметки: если нужно
+поставить выполнение и записи ещё нет — она добавляется; если нужно снять и
+запись есть — удаляется. Повторный вызов не создаёт дубликатов.</p>
+<pre><code class="language-csharp">public async Task SetEntryAsync(int habitId, DateOnly date, bool isDone,
+    CancellationToken cancellationToken = default)
+{
+    await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
+
+    var entry = await db.Entries.FirstOrDefaultAsync(
+        e =&gt; e.HabitId == habitId &amp;&amp; e.Date == date, cancellationToken);
+
+    if (isDone &amp;&amp; entry is null)
+    {
+        db.Entries.Add(new HabitEntry { HabitId = habitId, Date = date });
+        await db.SaveChangesAsync(cancellationToken);
+    }
+    else if (!isDone &amp;&amp; entry is not null)
+    {
+        db.Entries.Remove(entry);
+        await db.SaveChangesAsync(cancellationToken);
+    }
+}
+</code></pre>
+<p>Удаление привычки выполняется одним SQL-запросом; связанные отметки удаляются
+каскадно:</p>
+<pre><code class="language-csharp">await db.Habits
+    .Where(h =&gt; h.Id == habitId)
+    .ExecuteDeleteAsync(cancellationToken);
+</code></pre>
+<h2 id="mvvm-1">7.4. Инфраструктура MVVM</h2>
+<p>Базовый класс <code>ObservableObject</code> реализует <code>INotifyPropertyChanged</code> и метод
+<code>SetProperty</code>, который уведомляет интерфейс только при реальном изменении
+значения.</p>
+<pre><code class="language-csharp">protected bool SetProperty&lt;T&gt;(ref T field, T value,
+    [CallerMemberName] string? propertyName = null)
+{
+    if (EqualityComparer&lt;T&gt;.Default.Equals(field, value))
+        return false;
+
+    field = value;
+    OnPropertyChanged(propertyName);
+    return true;
+}
+</code></pre>
+<p><code>AsyncRelayCommand</code> реализует <code>ICommand</code> и корректно работает с асинхронными
+операциями: блокирует повторный запуск, возвращает управление интерфейсу и
+передаёт исключения в обработчик, не приводя к падению приложения.</p>
+<pre><code class="language-csharp">public async void Execute(object? parameter)
+{
+    if (!CanExecute(parameter))
+        return;
+
+    _isRunning = true;
+    RaiseCanExecuteChanged();
+
+    try
+    {
+        await _execute();
+    }
+    catch (Exception ex)
+    {
+        _onError?.Invoke(ex);
+    }
+    finally
+    {
+        _isRunning = false;
+        RaiseCanExecuteChanged();
+    }
+}
+</code></pre>
+<h2 id="viewmodel">7.5. Главная ViewModel</h2>
+<p><code>MainViewModel</code> хранит коллекцию <code>HabitViewModel</code>, поля ввода, команды и
+вычисляемую сводку. Добавление привычки:</p>
+<pre><code class="language-csharp">private async Task AddHabitAsync()
+{
+    var name = NewHabitName.Trim();
+    if (name.Length == 0)
+        return;
+
+    var habit = await _repository.AddHabitAsync(name, SelectedColor);
+
+    Habits.Insert(0, CreateHabitViewModel(habit));
+    NewHabitName = string.Empty;
+    RefreshSummary();
+}
+</code></pre>
+<p>Удаление требует подтверждения через <code>IDialogService</code>, поэтому ViewModel не
+ссылается на <code>MessageBox</code> напрямую:</p>
+<pre><code class="language-csharp">private async Task DeleteHabitAsync(HabitViewModel habit)
+{
+    var confirmed = _dialogs.Confirm(
+        &quot;Удаление привычки&quot;,
+        $&quot;Удалить привычку «{habit.Name}»? Вся история отметок будет потеряна.&quot;);
+
+    if (!confirmed)
+        return;
+
+    await _repository.DeleteHabitAsync(habit.Id);
+    Habits.Remove(habit);
+    RefreshSummary();
+}
+</code></pre>
+<p>Сводка пересчитывается после любого изменения:</p>
+<pre><code class="language-csharp">private void RefreshSummary()
+{
+    var total = Habits.Count;
+    var done = Habits.Count(h =&gt; h.IsCompletedToday);
+
+    TodayProgress = total == 0 ? 0 : done * 100.0 / total;
+    ProgressText = total == 0
+        ? &quot;Нет привычек&quot;
+        : $&quot;{done} из {total} · {(int)Math.Round(done * 100.0 / total)}%&quot;;
+
+    CountText = $&quot;{total} {HabitWord(total)}&quot;;
+
+    var bestStreak = total == 0 ? 0 : Habits.Max(h =&gt; h.Streak);
+    BestStreakText = bestStreak == 0 ? &quot;—&quot; : $&quot;{bestStreak} {DayWord(bestStreak)}&quot;;
+
+    OnPropertyChanged(nameof(IsEmpty));
+}
+</code></pre>
+<p>Для обновления данных после полуночи используется <code>DispatcherTimer</code> с
+интервалом 30 секунд: при смене даты перестраиваются недельные полоски и
+обновляется заголовок.</p>
+<h2 id="viewmodel-1">7.6. ViewModel привычки и расчёт серии</h2>
+<p><code>HabitViewModel</code> хранит множество выполненных дат и вычисляет серию по правилу
+BR1: если сегодня ещё не отмечено, отсчёт начинается со вчера.</p>
+<pre><code class="language-csharp">public int Streak
+{
+    get
+    {
+        var day = DateOnly.FromDateTime(DateTime.Today);
+        if (!_completedDates.Contains(day))
+            day = day.AddDays(-1);
+
+        var count = 0;
+        while (_completedDates.Contains(day))
+        {
+            count++;
+            day = day.AddDays(-1);
+        }
+
+        return count;
+    }
+}
+</code></pre>
+<p>При отметке дня интерфейс обновляется сразу, а затем сохраняется в БД. Если
+сохранение не удалось, изменение откатывается:</p>
+<pre><code class="language-csharp">private async Task ToggleDayAsync(HabitDayViewModel day)
+{
+    var newValue = !day.IsDone;
+    Apply(day, newValue);
+
+    try
+    {
+        await _setEntry(_habit.Id, day.Date, newValue);
+    }
+    catch (Exception ex)
+    {
+        Apply(day, !newValue);
+        _onError(ex);
+        return;
+    }
+
+    _onChanged();
+}
+</code></pre>
+<p>Недельная полоска всегда строится из семи дней, заканчиваясь сегодняшним:</p>
+<pre><code class="language-csharp">public void RefreshDays()
+{
+    Days.Clear();
+
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    for (var i = 6; i &gt;= 0; i--)
+    {
+        var date = today.AddDays(-i);
+        Days.Add(new HabitDayViewModel(
+            date, _completedDates.Contains(date), ToggleDayAsync));
+    }
+}
+</code></pre>
+<h2 id="section-30">7.7. Представление и привязки</h2>
+<p>Карточка привычки описывается одним <code>DataTemplate</code>; WPF автоматически применяет
+его к каждому элементу коллекции <code>Habits</code>.</p>
+<pre><code class="language-xml">&lt;DataTemplate DataType=&quot;{x:Type vm:HabitViewModel}&quot;&gt;
+    &lt;Border Background=&quot;{StaticResource CardBrush}&quot; CornerRadius=&quot;14&quot; Padding=&quot;16,14&quot;&gt;
+        &lt;Grid&gt;
+            ...
+            &lt;TextBlock Text=&quot;{Binding Name}&quot; /&gt;
+            &lt;TextBlock Text=&quot;{Binding StreakText}&quot; /&gt;
+
+            &lt;ItemsControl ItemsSource=&quot;{Binding Days}&quot;&gt;
+                &lt;ItemsControl.ItemTemplate&gt;
+                    &lt;DataTemplate&gt;
+                        &lt;ToggleButton Style=&quot;{StaticResource DayToggle}&quot;
+                                      IsChecked=&quot;{Binding IsDone, Mode=OneWay}&quot;
+                                      Command=&quot;{Binding ToggleCommand}&quot; /&gt;
+                    &lt;/DataTemplate&gt;
+                &lt;/ItemsControl.ItemTemplate&gt;
+            &lt;/ItemsControl&gt;
+
+            &lt;Button Style=&quot;{StaticResource IconButton}&quot;
+                    Command=&quot;{Binding DataContext.DeleteHabitCommand,
+                              RelativeSource={RelativeSource AncestorType=Window}}&quot;
+                    CommandParameter=&quot;{Binding}&quot; /&gt;
+        &lt;/Grid&gt;
+    &lt;/Border&gt;
+&lt;/DataTemplate&gt;
+</code></pre>
+<p>Команда удаления находится в <code>MainViewModel</code>, поэтому к ней обращаются через
+<code>RelativeSource</code> к окну, а параметром передаётся текущая привычка.</p>
+<p>Ввод названия привязан с <code>UpdateSourceTrigger=PropertyChanged</code>, а Enter
+обрабатывается через <code>InputBindings</code>:</p>
+<pre><code class="language-xml">&lt;TextBox Text=&quot;{Binding NewHabitName, UpdateSourceTrigger=PropertyChanged}&quot;&gt;
+    &lt;TextBox.InputBindings&gt;
+        &lt;KeyBinding Key=&quot;Enter&quot; Command=&quot;{Binding AddHabitCommand}&quot; /&gt;
+    &lt;/TextBox.InputBindings&gt;
+&lt;/TextBox&gt;
+</code></pre>
+<p>Выбор цвета реализован группой радиокнопок. Чтобы связать шесть кнопок с одним
+строковым свойством <code>SelectedColor</code>, используется конвертер
+<code>StringEqualsConverter</code>: он возвращает <code>true</code>, если значение совпадает с
+параметром, а при выборе кнопки записывает её цвет обратно в ViewModel.</p>
+<h2 id="section-31">7.8. Внешний вид</h2>
+<p>Ниже приведён снимок главного окна с демонстрационными данными.</p>
+<p><img src="screenshots/main.png" alt="Главное окно приложения" /></p>
+<p>Интерфейс включает:</p>
+<ul>
+<li>заголовок с текущей датой и лучшей серией;</li>
+<li>панель добавления с полем ввода, палитрой и кнопкой;</li>
+<li>карточку прогресса за сегодня;</li>
+<li>список карточек привычек с недельной полоской;</li>
+<li>пустое состояние, если привычек нет.</li>
+</ul>
+<h2 id="section-32">7.9. Обработка ошибок</h2>
+<table>
+<thead>
+<tr>
+<th>Ситуация</th>
+<th>Поведение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Пустое название</td>
+<td>Команда добавления недоступна, фокус остаётся в поле</td>
+</tr>
+<tr>
+<td>Ошибка чтения БД при старте</td>
+<td>Сообщение об ошибке, приложение продолжает работу</td>
+</tr>
+<tr>
+<td>Ошибка сохранения отметки</td>
+<td>Отметка откатывается, выводится сообщение</td>
+</tr>
+<tr>
+<td>Ошибка удаления</td>
+<td>Список не меняется, выводится сообщение</td>
+</tr>
+<tr>
+<td>Повреждённый файл БД</td>
+<td>Сообщение при запуске, работа блокируется без потери исходного файла</td>
+</tr>
+</tbody>
+</table>
+<div style="page-break-after: always;"></div>
+<h1 id="section-33">8. Тестирование</h1>
+<h2 id="section-34">8.1. Виды и методика тестирования</h2>
+<p>Проводились три вида проверок:</p>
+<ol>
+<li><strong>Сборка проекта</strong> — компиляция без ошибок и предупреждений.</li>
+<li><strong>Тестирование слоя данных</strong> — реальные операции с временной базой SQLite.</li>
+<li><strong>Интеграционное тестирование ViewModel</strong> — выполнение команд добавления,
+отметки и удаления с проверкой состояния и содержимого базы.</li>
+</ol>
+<p>Тестовая среда: Windows 11, .NET SDK 11.0.100, SQLite (встроена в пакет
+<code>Microsoft.EntityFrameworkCore.Sqlite</code> 11.0.0).</p>
+<h2 id="section-35">8.2. Сборка</h2>
+<p>Команда:</p>
+<pre><code class="language-powershell">dotnet build HabitTracker.csproj
+</code></pre>
+<p>Результат: сборка успешна, 0 ошибок, 0 предупреждений.</p>
+<h2 id="section-36">8.3. Тестирование слоя данных</h2>
+<p>Сценарий: создать привычку, поставить две отметки, загрузить данные, снять одну
+отметку, удалить привычку.</p>
+<p>Фактический вывод теста:</p>
+<pre><code>habits=1, name=Читать 20 минут, entries=2
+after-uncheck entries=1
+after-delete habits=0
+</code></pre>
+<p>Дополнительно проверены ограничения целостности: попытка вставить вторую
+отметку за тот же день и удаление привычки с историей.</p>
+<pre><code>OK: уникальный индекс не даёт создать дубликат
+OK: отметки удалены каскадно
+</code></pre>
+<p>Результат подтверждает корректность отображения сущностей, сохранения отметок,
+работу уникального индекса и каскадного удаления.</p>
+<h2 id="viewmodel-2">8.4. Интеграционное тестирование ViewModel</h2>
+<p>Проверялись публичные команды и свойства <code>MainViewModel</code> с реальным
+репозиторием и подставной реализацией <code>IDialogService</code>.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Проверка</th>
+<th>Ожидаемый результат</th>
+<th>Результат</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Стартовая загрузка</td>
+<td>Список пуст</td>
+<td>Пройдено</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Команда добавления доступна после ввода названия</td>
+<td><code>CanExecute = true</code></td>
+<td>Пройдено</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Добавление привычки</td>
+<td>Появляется 1 карточка, поле очищается</td>
+<td>Пройдено</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Недельная полоска</td>
+<td>Ровно 7 дней, последний — сегодня</td>
+<td>Пройдено</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Отметка сегодняшнего дня</td>
+<td>Серия = 1, прогресс = 100 %</td>
+<td>Пройдено</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Сохранение в БД</td>
+<td>В <code>HabitEntries</code> одна запись</td>
+<td>Пройдено</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Удаление привычки</td>
+<td>Список пуст, БД пуста</td>
+<td>Пройдено</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Дубликат отметки за день</td>
+<td><code>DbUpdateException</code>, запись не создаётся</td>
+<td>Пройдено</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Каскадное удаление</td>
+<td>После удаления привычки отметок в БД нет</td>
+<td>Пройдено</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Ошибки</td>
+<td>Сообщений об ошибках нет</td>
+<td>Пройдено</td>
+</tr>
+</tbody>
+</table>
+<p>Фактический вывод:</p>
+<pre><code>OK: стартовый список пуст
+OK: команда добавления доступна
+OK: название привычки
+OK: недельная полоска из 7 дней
+OK: серия пустая
+OK: поле ввода очищено
+OK: последний день — сегодня
+OK: серия равна 1
+OK: текст серии
+OK: прогресс за сегодня
+OK: счётчик привычек
+OK: отметка сохранена в базу
+OK: привычка удалена из базы
+OK: ошибок не было
+Все проверки ViewModel пройдены.
+</code></pre>
+<h2 id="section-37">8.5. Проверка интерфейса</h2>
+<p>Интерфейс проверен визуально в запущенном приложении: тёмная тема, карточки
+привычек, недельная сетка, прогресс, пустое состояние и подтверждение удаления
+отображаются корректно. Привязки не вызывают ошибок в окне вывода WPF.</p>
+<h2 id="section-38">8.6. Выводы по тестированию</h2>
+<p>Все функциональные требования F1–F8 подтверждены проверками. Приложение
+корректно сохраняет и восстанавливает данные, считает серию и прогресс,
+устойчиво обрабатывает ошибки базы данных.</p>
+<div style="page-break-after: always;"></div>
+<h1 id="section-39">9. Руководство пользователя</h1>
+<h2 id="section-40">9.1. Системные требования</h2>
+<ul>
+<li>Windows 10 или Windows 11;</li>
+<li>.NET 11 Runtime с компонентом Windows Desktop (для запуска из исходников —
+.NET 11 SDK);</li>
+<li>около 100 МБ свободного места;</li>
+<li>подключение к интернету не требуется.</li>
+</ul>
+<h2 id="section-41">9.2. Запуск</h2>
+<p>Из папки проекта выполните:</p>
+<pre><code class="language-powershell">dotnet run --project HabitTracker.csproj
+</code></pre>
+<p>Либо соберите и запустите исполняемый файл:</p>
+<pre><code class="language-powershell">dotnet build HabitTracker.csproj
+.\bin\Debug\net11.0-windows\HabitTracker.exe
+</code></pre>
+<p>При первом запуске автоматически создаётся файл базы данных
+<code>%LOCALAPPDATA%\HabitTracker\habits.db</code>.</p>
+<h2 id="section-42">9.3. Добавление привычки</h2>
+<ol>
+<li>Введите название в поле «Название привычки».</li>
+<li>Выберите цвет кружком в палитре.</li>
+<li>Нажмите «Добавить» или клавишу Enter.</li>
+</ol>
+<p>Привычка появится в начале списка. Пустое название добавить нельзя.</p>
+<h2 id="section-43">9.4. Отметка выполнения</h2>
+<p>В карточке привычки отображаются семь последних дней. Нажмите на число нужного
+дня, чтобы поставить или снять отметку. Выполненный день подсвечивается цветом
+привычки. Серия и прогресс пересчитываются автоматически.</p>
+<h2 id="section-44">9.5. Удаление привычки</h2>
+<p>Нажмите кнопку «✕» в правой части карточки и подтвердите удаление. Вместе с
+привычкой удаляется вся история отметок.</p>
+<h2 id="section-45">9.6. Хранение и сброс данных</h2>
+<p>Все данные хранятся локально в SQLite. Для полного сброса закройте приложение
+и удалите файл базы:</p>
+<pre><code class="language-powershell">Remove-Item &quot;$env:LOCALAPPDATA\HabitTracker\habits.db&quot;
+</code></pre>
+<p>При следующем запуске будет создана пустая база.</p>
+<div style="page-break-after: always;"></div>
+<h1 id="section-46">10. Заключение</h1>
+<p>В ходе курсовой работы разработано десктопное приложение «Трекер привычек» на
+C# с использованием WPF, паттерна MVVM и базы данных SQLite.</p>
+<p>В рамках работы:</p>
+<ul>
+<li>проанализирована предметная область и существующие аналоги;</li>
+<li>сформулированы функциональные и нефункциональные требования;</li>
+<li>спроектирована многослойная архитектура с чётким разделением представления,
+ViewModel, сервисов и данных;</li>
+<li>спроектирована база данных из двух таблиц со связью «один ко многим»,
+внешним ключом и уникальным индексом;</li>
+<li>реализованы модели, контекст EF Core, репозиторий, ViewModel и интерфейс;</li>
+<li>обеспечено асинхронное сохранение данных и откат изменений при ошибках;</li>
+<li>проведено тестирование слоя данных и ViewModel.</li>
+</ul>
+<p>Приложение позволяет добавлять привычки, отмечать выполнение за последние семь
+дней, автоматически считать серию и прогресс, удалять привычки с историей.
+Данные сохраняются локально и восстанавливаются при следующем запуске.</p>
+<p><strong>Направления дальнейшего развития:</strong></p>
+<ol>
+<li>переход с <code>EnsureCreated</code> на миграции EF Core;</li>
+<li>добавление календаря и статистики за месяц;</li>
+<li>настраиваемые напоминания через уведомления Windows;</li>
+<li>экспорт и импорт данных;</li>
+<li>модульные тесты с использованием xUnit и подставного репозитория;</li>
+<li>поддержка нескольких профилей пользователей.</li>
+</ol>
+<p>Полученные результаты могут быть использованы как основа для дальнейшего
+развития приложения и как учебный пример построения WPF-приложения по MVVM.</p>
+<div style="page-break-after: always;"></div>
+<h1 id="section-47">11. Список использованных источников</h1>
+<ol>
+<li>Документация .NET. — URL: <a href="https://learn.microsoft.com/dotnet/">https://learn.microsoft.com/dotnet/</a> (дата обращения: 06.12.2026).</li>
+<li>Руководство по WPF. — URL: <a href="https://learn.microsoft.com/dotnet/desktop/wpf/">https://learn.microsoft.com/dotnet/desktop/wpf/</a> (дата обращения: 06.12.2026).</li>
+<li>Паттерн Model-View-ViewModel (MVVM). — URL: <a href="https://learn.microsoft.com/dotnet/architecture/maui/mvvm">https://learn.microsoft.com/dotnet/architecture/maui/mvvm</a> (дата обращения: 06.12.2026).</li>
+<li>Документация Entity Framework Core. — URL: <a href="https://learn.microsoft.com/ef/core/">https://learn.microsoft.com/ef/core/</a> (дата обращения: 06.12.2026).</li>
+<li>Провайдер EF Core для SQLite. — URL: <a href="https://learn.microsoft.com/ef/core/providers/sqlite/">https://learn.microsoft.com/ef/core/providers/sqlite/</a> (дата обращения: 06.12.2026).</li>
+<li>Документация SQLite. — URL: <a href="https://www.sqlite.org/docs.html">https://www.sqlite.org/docs.html</a> (дата обращения: 06.12.2026).</li>
+<li>Спецификация языка C#. — URL: <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/">https://learn.microsoft.com/dotnet/csharp/language-reference/</a> (дата обращения: 06.12.2026).</li>
+<li>Команды и интерфейс ICommand. — URL: <a href="https://learn.microsoft.com/dotnet/api/system.windows.input.icommand">https://learn.microsoft.com/dotnet/api/system.windows.input.icommand</a> (дата обращения: 06.12.2026).</li>
+<li>Привязка данных в WPF. — URL: <a href="https://learn.microsoft.com/dotnet/desktop/wpf/data/">https://learn.microsoft.com/dotnet/desktop/wpf/data/</a> (дата обращения: 06.12.2026).</li>
+<li>NuGet-пакет Microsoft.EntityFrameworkCore.Sqlite. — URL: <a href="https://www.nuget.org/packages/Microsoft.EntityFrameworkCore.Sqlite">https://www.nuget.org/packages/Microsoft.EntityFrameworkCore.Sqlite</a> (дата обращения: 06.12.2026).</li>
+</ol>
+<div style="page-break-after: always;"></div>
+<h1 id="section-48">Приложение А. Структура проекта</h1>
+<pre><code>HabitTracker/
+├── App.xaml
+├── App.xaml.cs
+├── MainWindow.xaml
+├── MainWindow.xaml.cs
+├── HabitTracker.csproj
+├── Models/
+│   ├── Habit.cs
+│   └── HabitEntry.cs
+├── Data/
+│   ├── AppDbContext.cs
+│   └── AppDbContextFactory.cs
+├── Services/
+│   ├── IHabitRepository.cs
+│   ├── HabitRepository.cs
+│   ├── IDialogService.cs
+│   ├── DialogService.cs
+│   └── WindowChrome.cs
+├── ViewModels/
+│   ├── ObservableObject.cs
+│   ├── AsyncRelayCommand.cs
+│   ├── MainViewModel.cs
+│   ├── HabitViewModel.cs
+│   └── HabitDayViewModel.cs
+├── Converters/
+│   └── StringEqualsConverter.cs
+└── docs/
+    ├── Отчёт.md
+    ├── Отчёт.html
+    └── screenshots/
+        └── main.png
+</code></pre>
+<h1 id="section-49">Приложение Б. Команды сборки и запуска</h1>
+<table>
+<thead>
+<tr>
+<th>Действие</th>
+<th>Команда</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Восстановление зависимостей</td>
+<td><code>dotnet restore</code></td>
+</tr>
+<tr>
+<td>Сборка</td>
+<td><code>dotnet build HabitTracker.csproj</code></td>
+</tr>
+<tr>
+<td>Запуск</td>
+<td><code>dotnet run --project HabitTracker.csproj</code></td>
+</tr>
+<tr>
+<td>Очистка</td>
+<td><code>dotnet clean</code></td>
+</tr>
+<tr>
+<td>Публикация</td>
+<td><code>dotnet publish -c Release -r win-x64 --self-contained false</code></td>
+</tr>
+</tbody>
+</table>
+<p>Файл базы данных: <code>%LOCALAPPDATA%\HabitTracker\habits.db</code>.</p>
+
+</body>
+</html>
