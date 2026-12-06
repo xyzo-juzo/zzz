@@ -21,18 +21,21 @@
 
 Проект построен по паттерну **MVVM** и разделён на слои:
 
-| Слой | Папка | Назначение |
+| Слой | Расположение | Назначение |
 | --- | --- | --- |
 | Представление | `MainWindow.xaml`, `App.xaml` | Разметка, стили, шаблоны данных, привязки |
-| ViewModel | `ViewModels/` | Состояние экрана, команды, вычисляемые свойства |
-| Модели | `Models/` | Сущности предметной области (`Habit`, `HabitEntry`) |
-| Сервисы | `Services/` | Репозиторий, диалоги, оформление окна |
-| Данные | `Data/` | `DbContext` и фабрика контекстов EF Core |
+| ViewModel | `HabitTracker.cs`, namespace `HabitTracker.ViewModels` | Состояние экрана, команды, вычисляемые свойства |
+| Модели | `HabitTracker.cs`, namespace `HabitTracker.Models` | Сущности предметной области (`Habit`, `HabitEntry`) |
+| Сервисы | `HabitTracker.cs`, namespace `HabitTracker.Services` | Репозиторий, диалоги, оформление окна |
+| Данные | `HabitTracker.cs`, namespace `HabitTracker.Data` | `DbContext` и фабрика контекстов EF Core |
+
+Весь C#-код намеренно объединён в один файл `HabitTracker.cs`. Слои не
+перемешаны: каждый слой находится в своём пространстве имён.
 
 Ключевые принципы:
 
-- `MainWindow.xaml.cs` содержит только инициализацию окна и загрузку данных,
-  бизнес-логики в code-behind нет.
+- Класс `MainWindow` (в `HabitTracker.cs`) содержит только инициализацию окна и
+  загрузку данных, бизнес-логики в code-behind нет.
 - Все действия пользователя выполняются через `ICommand`
   (`AsyncRelayCommand`), а состояние отображается через привязки.
 - ViewModel не знает о WPF-окнах: подтверждение удаления и сообщения об ошибках
@@ -77,25 +80,14 @@ dotnet run --project HabitTracker.csproj
 
 | Файл / папка | Назначение |
 | --- | --- |
-| `App.xaml`, `App.xaml.cs` | Точка входа и корень композиции (БД, репозиторий, ViewModel, окно) |
+| `HabitTracker.cs` | Весь C#-код: модели, EF Core, репозиторий, ViewModels, команды, `App` и `MainWindow` |
+| `App.xaml` | Ресурсы приложения и точка входа WPF |
 | `MainWindow.xaml` | Стили, разметка, карточка привычки, пустое состояние |
-| `MainWindow.xaml.cs` | Инициализация окна и загрузка данных при старте |
-| `Models/Habit.cs` | Сущность привычки |
-| `Models/HabitEntry.cs` | Отметка о выполнении за день |
-| `Data/AppDbContext.cs` | Контекст EF Core и конфигурация модели |
-| `Data/AppDbContextFactory.cs` | Фабрика короткоживущих контекстов |
-| `Services/IHabitRepository.cs` | Контракт хранилища |
-| `Services/HabitRepository.cs` | Реализация хранилища на EF Core |
-| `Services/IDialogService.cs` | Контракт диалогов |
-| `Services/DialogService.cs` | Реализация диалогов на `MessageBox` |
-| `ViewModels/MainViewModel.cs` | Список привычек, добавление, удаление, сводка |
-| `ViewModels/HabitViewModel.cs` | Недельная полоска, серия, сохранение отметок |
-| `ViewModels/HabitDayViewModel.cs` | Один день недельной полоски |
-| `ViewModels/ObservableObject.cs` | База для `INotifyPropertyChanged` |
-| `ViewModels/AsyncRelayCommand.cs` | Асинхронные команды `ICommand` |
-| `Converters/StringEqualsConverter.cs` | Привязка выбора цвета к строковому свойству |
+| `HabitTracker.csproj` | Настройки проекта и пакет EF Core SQLite |
+| `.gitignore` | Исключение сборки и локальной базы из Git |
 | `docs/Отчёт.md` | Текст курсовой работы |
 | `docs/Отчёт.html` | Версия отчёта для импорта в Google Docs |
+| `docs/screenshots/main.png` | Скриншот приложения |
 
 ## Сброс данных
 

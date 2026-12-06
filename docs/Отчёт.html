@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Курсовая работа — Трекер привычек</title>
+<title>Habit Tracker — coursework</title>
 <style>
 @page { size: A4; margin: 20mm 15mm 20mm 25mm; }
 html { background: #e9e9e9; }
@@ -474,11 +474,15 @@ ORM для .NET. Он обеспечивает:</p>
 </tr>
 <tr>
 <td>Композиция</td>
-<td><code>App.xaml.cs</code></td>
+<td><code>App</code> (в <code>HabitTracker.cs</code>)</td>
 <td>Создание и связывание объектов</td>
 </tr>
 </tbody>
 </table>
+<p>Для удобства сдачи весь C#-код размещён в одном файле <code>HabitTracker.cs</code>.
+Границы слоёв при этом сохранены: каждый слой находится в отдельном
+пространстве имён (<code>HabitTracker.Models</code>, <code>HabitTracker.Data</code>,
+<code>HabitTracker.Services</code>, <code>HabitTracker.ViewModels</code>, <code>HabitTracker.Converters</code>).</p>
 <h2 id="section-18">5.3. Корень композиции</h2>
 <p>Все зависимости создаются в одном месте — в <code>App.OnStartup</code>. Это упрощает
 замену реализаций и повторяет подход, принятый в промышленных приложениях
@@ -1242,36 +1246,27 @@ ViewModel, сервисов и данных;</li>
 <h1 id="section-48">Приложение А. Структура проекта</h1>
 <pre><code>HabitTracker/
 ├── App.xaml
-├── App.xaml.cs
 ├── MainWindow.xaml
-├── MainWindow.xaml.cs
+├── HabitTracker.cs          ← весь C#-код приложения
 ├── HabitTracker.csproj
-├── Models/
-│   ├── Habit.cs
-│   └── HabitEntry.cs
-├── Data/
-│   ├── AppDbContext.cs
-│   └── AppDbContextFactory.cs
-├── Services/
-│   ├── IHabitRepository.cs
-│   ├── HabitRepository.cs
-│   ├── IDialogService.cs
-│   ├── DialogService.cs
-│   └── WindowChrome.cs
-├── ViewModels/
-│   ├── ObservableObject.cs
-│   ├── AsyncRelayCommand.cs
-│   ├── MainViewModel.cs
-│   ├── HabitViewModel.cs
-│   └── HabitDayViewModel.cs
-├── Converters/
-│   └── StringEqualsConverter.cs
+├── .gitignore
+├── README.md
 └── docs/
     ├── Отчёт.md
     ├── Отчёт.html
     └── screenshots/
         └── main.png
 </code></pre>
+<p>Внутри <code>HabitTracker.cs</code> код разделён на пространства имён:</p>
+<ul>
+<li><code>HabitTracker.Models</code> — сущности <code>Habit</code>, <code>HabitEntry</code>;</li>
+<li><code>HabitTracker.Data</code> — <code>AppDbContext</code>, <code>AppDbContextFactory</code>;</li>
+<li><code>HabitTracker.Services</code> — репозиторий, диалоги, оформление окна;</li>
+<li><code>HabitTracker.ViewModels</code> — <code>MainViewModel</code>, <code>HabitViewModel</code>, <code>HabitDayViewModel</code>,
+<code>ObservableObject</code>, <code>AsyncRelayCommand</code>;</li>
+<li><code>HabitTracker.Converters</code> — <code>StringEqualsConverter</code>;</li>
+<li><code>HabitTracker</code> — <code>App</code> и <code>MainWindow</code>.</li>
+</ul>
 <h1 id="section-49">Приложение Б. Команды сборки и запуска</h1>
 <table>
 <thead>
