@@ -92,6 +92,8 @@ dotnet run --project HabitTracker.csproj
 | `.gitignore` | Исключение сборки и локальной базы из Git |
 | `docs/Отчёт.md` | Текст курсовой работы |
 | `docs/Отчёт.html` | Версия отчёта для импорта в Google Docs |
+| `docs/Реферат.md` | Краткий реферат по проекту |
+| `docs/Реферат.html` | Версия реферата для импорта в Google Docs |
 | `docs/screenshots/main.png` | Скриншот приложения |
 
 ## Сброс данных
@@ -108,3 +110,6 @@ Remove-Item "$env:LOCALAPPDATA\HabitTracker\habits.db"
 
 Полный текст курсовой работы с анализом, проектированием, листингами и
 тестированием — в файле [`docs/Отчёт.md`](docs/Отчёт.md).
+
+Краткий реферат только по текущему проекту — в файлах
+[`docs/Реферат.md`](docs/Реферат.md) и [`docs/Реферат.html`](docs/Реферат.html).
