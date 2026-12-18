@@ -73,6 +73,14 @@ View (XAML)  ──binding──▶  ViewModel  ──▶  IHabitRepository  ─
 
 ## Запуск
 
+### В Visual Studio
+
+Откройте решение `HabitTracker.sln`, выберите конфигурацию `Debug` и нажмите
+`F5` (или «Запустить»). Visual Studio сама соберёт проект и запустит
+`HabitTracker.dll` через `dotnet` — `.exe` при этом не требуется.
+
+### Из терминала
+
 В проекте установлено `<UseAppHost>false</UseAppHost>`, поэтому при сборке
 создаётся `HabitTracker.dll`, а исполняемый файл `.exe` не формируется.
 Приложение запускается через `dotnet`:
@@ -100,6 +108,7 @@ dotnet run --project HabitTracker.csproj
 | `HabitTracker.cs` | Весь C#-код: модели, EF Core, репозиторий, ViewModels, команды, `App` и `MainWindow` |
 | `App.xaml` | Ресурсы приложения и точка входа WPF |
 | `MainWindow.xaml` | Стили, разметка, карточка привычки, пустое состояние |
+| `HabitTracker.sln` | Решение для открытия и запуска проекта в Visual Studio |
 | `HabitTracker.csproj` | Настройки проекта, пакет EF Core SQLite и запуск через DLL (`UseAppHost=false`) |
 | `Start.cmd` | Сборка (при необходимости) и запуск `HabitTracker.dll` через `dotnet` |
 | `.gitignore` | Исключение сборки и локальной базы из Git |
