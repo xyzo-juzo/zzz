@@ -217,6 +217,10 @@ C# с использованием WPF, архитектурного патте�
 <td>F8</td>
 <td>Все изменения должны сохраняться в локальной базе данных и восстанавливаться при запуске</td>
 </tr>
+<tr>
+<td>F9</td>
+<td>Пользователь должен иметь возможность изменить название и цвет существующей привычки</td>
+</tr>
 </tbody>
 </table>
 <h2 id="section-9">3.2. Нефункциональные требования</h2>
@@ -288,6 +292,12 @@ C# с использованием WPF, архитектурного патте�
 <td>Удалить привычку</td>
 <td>Пользователь</td>
 <td>Привычка и её история удалены после подтверждения</td>
+</tr>
+<tr>
+<td>UC5</td>
+<td>Редактировать привычку</td>
+<td>Пользователь</td>
+<td>Название и цвет обновлены в списке и БД</td>
 </tr>
 </tbody>
 </table>
@@ -486,25 +496,24 @@ ORM для .NET. Он обеспечивает:</p>
 <p>Все зависимости создаются в одном месте — в <code>App.OnStartup</code>. Это упрощает
 замену реализаций и повторяет подход, принятый в промышленных приложениях
 (ручной dependency injection без внешнего контейнера).</p>
-<pre><code class="language-csharp">var dataDirectory = Path.Combine(
+<pre><code class="language-csharp">var path = Path.Combine(
     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-    &quot;HabitTracker&quot;);
+    &quot;HabitTracker&quot;, &quot;habits.db&quot;);
 
-var databasePath = Path.Combine(dataDirectory, &quot;habits.db&quot;);
-var contextFactory = new AppDbContextFactory(databasePath);
+var factory = new AppDbContextFactory(path);
 
-using (var db = contextFactory.CreateDbContext())
+using (var db = factory.CreateDbContext())
 {
     db.Database.EnsureCreated();
 }
 
-var repository = new HabitRepository(contextFactory);
-var dialogs = new DialogService();
-_mainViewModel = new MainViewModel(repository, dialogs);
+_vm = new MainViewModel(
+    new HabitRepository(factory),
+    new DialogService(),
+    new DayChangeNotifier());
 
-var window = new MainWindow(_mainViewModel);
-MainWindow = window;
-window.Show();
+MainWindow = new MainWindow(_vm);
+MainWindow.Show();
 </code></pre>
 <h2 id="section-19">5.4. Взаимодействие компонентов</h2>
 <p>Последовательность обработки отметки дня:</p>
@@ -748,6 +757,20 @@ public sealed class HabitEntry
     .Where(h =&gt; h.Id == habitId)
     .ExecuteDeleteAsync(cancellationToken);
 </code></pre>
+<p>Изменение названия и цвета привычки также выполняется одним запросом без
+предварительной загрузки сущности:</p>
+<pre><code class="language-csharp">public async Task UpdateHabitAsync(int id, string name, string color,
+    CancellationToken cancellationToken = default)
+{
+    await using var db = await factory.CreateDbContextAsync(cancellationToken);
+
+    await db.Habits
+        .Where(h =&gt; h.Id == id)
+        .ExecuteUpdateAsync(s =&gt; s
+            .SetProperty(h =&gt; h.Name, name.Trim())
+            .SetProperty(h =&gt; h.ColorHex, color), cancellationToken);
+}
+</code></pre>
 <h2 id="mvvm-1">7.4. Инфраструктура MVVM</h2>
 <p>Базовый класс <code>ObservableObject</code> реализует <code>INotifyPropertyChanged</code> и метод
 <code>SetProperty</code>, который уведомляет интерфейс только при реальном изменении
@@ -918,6 +941,35 @@ ViewModel не позволяет изменить прошлый день да�
 </code></pre>
 <p>При смене системной даты <code>MainViewModel</code> перестраивает полоски, поэтому новый
 день становится доступным для отметки, а вчерашний автоматически блокируется.</p>
+<p>Редактирование привычки выполняется в самой карточке. Команда <code>EditCommand</code>
+заполняет поля <code>EditName</code> и <code>EditColor</code> текущими значениями и включает режим
+редактирования. <code>SaveEditCommand</code> доступна только при непустом названии, вызывает
+<code>UpdateHabitAsync</code>, обновляет свойства <code>Name</code> и <code>ColorHex</code> и закрывает режим;
+<code>CancelEditCommand</code> закрывает его без сохранения. При ошибке базы данных
+изменения не применяются, а пользователь получает сообщение через <code>IDialogService</code>.</p>
+<pre><code class="language-csharp">private async Task SaveEditAsync()
+{
+    var name = EditName.Trim();
+    if (name.Length == 0)
+        return;
+
+    try
+    {
+        await _updateHabit(_habit.Id, name, EditColor);
+    }
+    catch (Exception ex)
+    {
+        _onError(ex);
+        return;
+    }
+
+    _habit.Name = name;
+    _habit.ColorHex = EditColor;
+    OnPropertyChanged(nameof(Name));
+    OnPropertyChanged(nameof(ColorHex));
+    SetEditing(false);
+}
+</code></pre>
 <h2 id="section-30">7.7. Представление и привязки</h2>
 <p>Карточка привычки описывается одним <code>DataTemplate</code>; WPF автоматически применяет
 его к каждому элементу коллекции <code>Habits</code>.</p>
@@ -951,6 +1003,12 @@ ViewModel не позволяет изменить прошлый день да�
 </code></pre>
 <p>Команда удаления находится в <code>MainViewModel</code>, поэтому к ней обращаются через
 <code>RelativeSource</code> к окну, а параметром передаётся текущая привычка.</p>
+<p>В обычном режиме карточки рядом с кнопкой удаления выводится кнопка «✎» с
+привязкой к <code>EditCommand</code>. При <code>IsEditing = true</code> вместо обычного содержимого
+показывается панель редактирования: поле <code>EditName</code>, палитра цветов для
+<code>EditColor</code> (через <code>StringEqualsConverter</code>) и кнопки <code>SaveEditCommand</code> и
+<code>CancelEditCommand</code>. Переключение режимов выполняется через
+<code>BoolToVisibilityConverter</code>.</p>
 <p>Ввод названия привязан с <code>UpdateSourceTrigger=PropertyChanged</code>, а Enter
 обрабатывается через <code>InputBindings</code>:</p>
 <pre><code class="language-xml">&lt;TextBox Text=&quot;{Binding NewHabitName, UpdateSourceTrigger=PropertyChanged}&quot;&gt;
@@ -971,7 +1029,7 @@ ViewModel не позволяет изменить прошлый день да�
 <li>заголовок с текущей датой и лучшей серией;</li>
 <li>панель добавления с полем ввода, палитрой и кнопкой;</li>
 <li>карточку прогресса за сегодня;</li>
-<li>список карточек привычек с недельной полоской;</li>
+<li>список карточек привычек с недельной полоской, кнопками редактирования и удаления;</li>
 <li>пустое состояние, если привычек нет.</li>
 </ul>
 <h2 id="section-32">7.9. Обработка ошибок</h2>
@@ -1013,7 +1071,7 @@ ViewModel не позволяет изменить прошлый день да�
 <li><strong>Сборка проекта</strong> — компиляция без ошибок и предупреждений.</li>
 <li><strong>Тестирование слоя данных</strong> — реальные операции с временной базой SQLite.</li>
 <li><strong>Интеграционное тестирование ViewModel</strong> — выполнение команд добавления,
-отметки и удаления с проверкой состояния и содержимого базы.</li>
+редактирования, отметки и удаления с проверкой состояния и содержимого базы.</li>
 </ol>
 <p>Тестовая среда: Windows 11, .NET SDK 11.0.100, SQLite (встроена в пакет
 <code>Microsoft.EntityFrameworkCore.Sqlite</code> 11.0.0).</p>
@@ -1116,6 +1174,30 @@ OK: отметки удалены каскадно
 <td>Сообщений об ошибках нет</td>
 <td>Пройдено</td>
 </tr>
+<tr>
+<td>12</td>
+<td>Редактирование названия и цвета</td>
+<td>Карточка и запись в БД обновлены</td>
+<td>Пройдено</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Пустое название при редактировании</td>
+<td><code>SaveEditCommand</code> недоступна</td>
+<td>Пройдено</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Отмена редактирования</td>
+<td>Название и цвет не меняются</td>
+<td>Пройдено</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Загрузка после перезапуска</td>
+<td>Открываются обновлённые данные</td>
+<td>Пройдено</td>
+</tr>
 </tbody>
 </table>
 <p>Фактический вывод:</p>
@@ -1131,6 +1213,11 @@ OK: текст серии
 OK: прогресс за сегодня
 OK: счётчик привычек
 OK: отметка сохранена в базу
+OK: режим редактирования включён
+OK: пустое название нельзя сохранить
+OK: отмена редактирования не меняет привычку
+OK: изменения сохранены в БД
+OK: изменённая привычка загружается после перезапуска
 OK: привычка удалена из базы
 OK: ошибок не было
 Все проверки ViewModel пройдены.
@@ -1146,10 +1233,11 @@ OK: прошедшие дни заблокированы, сегодняшний
 </code></pre>
 <h2 id="section-37">8.5. Проверка интерфейса</h2>
 <p>Интерфейс проверен визуально в запущенном приложении: тёмная тема, карточки
-привычек, недельная сетка, прогресс, пустое состояние и подтверждение удаления
-отображаются корректно. Привязки не вызывают ошибок в окне вывода WPF.</p>
+привычек, недельная сетка, прогресс, панель редактирования, пустое состояние и
+подтверждение удаления отображаются корректно. Привязки не вызывают ошибок в окне
+вывода WPF.</p>
 <h2 id="section-38">8.6. Выводы по тестированию</h2>
-<p>Все функциональные требования F1–F8 подтверждены проверками. Приложение
+<p>Все функциональные требования F1–F9 подтверждены проверками. Приложение
 корректно сохраняет и восстанавливает данные, считает серию и прогресс,
 запрещает изменение прошедших дней и устойчиво обрабатывает ошибки базы данных.</p>
 <div style="page-break-after: always;"></div>
@@ -1186,10 +1274,15 @@ OK: прошедшие дни заблокированы, сегодняшний
 дата берётся из системных часов компьютера, после полуночи доступным
 автоматически становится новый день. Серия и прогресс пересчитываются
 автоматически.</p>
-<h2 id="section-44">9.5. Удаление привычки</h2>
+<h2 id="section-44">9.5. Редактирование привычки</h2>
+<p>Нажмите кнопку «✎» в карточке привычки. Измените название в поле ввода и при
+необходимости выберите другой цвет, затем нажмите «Сохранить» или Enter. Кнопка
+«Отмена» или клавиша Esc закрывает режим без сохранения. Пустое название
+сохранить нельзя.</p>
+<h2 id="section-45">9.6. Удаление привычки</h2>
 <p>Нажмите кнопку «✕» в правой части карточки и подтвердите удаление. Вместе с
 привычкой удаляется вся история отметок.</p>
-<h2 id="section-45">9.6. Хранение и сброс данных</h2>
+<h2 id="section-45b">9.7. Хранение и сброс данных</h2>
 <p>Все данные хранятся локально в SQLite. Для полного сброса закройте приложение
 и удалите файл базы:</p>
 <pre><code class="language-powershell">Remove-Item &quot;$env:LOCALAPPDATA\HabitTracker\habits.db&quot;
@@ -1211,11 +1304,11 @@ ViewModel, сервисов и данных;</li>
 <li>обеспечено асинхронное сохранение данных и откат изменений при ошибках;</li>
 <li>проведено тестирование слоя данных и ViewModel.</li>
 </ul>
-<p>Приложение позволяет добавлять привычки, отмечать выполнение за текущий день,
-автоматически считать серию и прогресс, удалять привычки с историей. Прошедшие
-дни доступны только для просмотра: дата берётся из системных часов компьютера,
-поэтому изменить историю задним числом нельзя. Данные сохраняются локально и
-восстанавливаются при следующем запуске.</p>
+<p>Приложение позволяет добавлять и редактировать привычки, отмечать выполнение за
+текущий день, автоматически считать серию и прогресс, удалять привычки с
+историей. Прошедшие дни доступны только для просмотра: дата берётся из системных
+часов компьютера, поэтому изменить историю задним числом нельзя. Данные
+сохраняются локально и восстанавливаются при следующем запуске.</p>
 <p><strong>Направления дальнейшего развития:</strong></p>
 <ol>
 <li>переход с <code>EnsureCreated</code> на миграции EF Core;</li>
