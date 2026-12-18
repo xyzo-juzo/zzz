@@ -73,11 +73,23 @@ View (XAML)  ──binding──▶  ViewModel  ──▶  IHabitRepository  ─
 
 ## Запуск
 
+В проекте установлено `<UseAppHost>false</UseAppHost>`, поэтому при сборке
+создаётся `HabitTracker.dll`, а исполняемый файл `.exe` не формируется.
+Приложение запускается через `dotnet`:
+
+```powershell
+dotnet build HabitTracker.csproj
+dotnet .\bin\Debug\net11.0-windows\HabitTracker.dll
+```
+
+Также можно запустить из исходников:
+
 ```powershell
 dotnet run --project HabitTracker.csproj
 ```
 
-Сборка: `dotnet build HabitTracker.csproj`
+Или двойным щелчком открыть `Start.cmd` в корне проекта — он при необходимости
+соберёт проект и запустит `HabitTracker.dll` через `dotnet`.
 
 Требуется .NET 11 SDK с компонентом Windows Desktop.
 
@@ -88,7 +100,8 @@ dotnet run --project HabitTracker.csproj
 | `HabitTracker.cs` | Весь C#-код: модели, EF Core, репозиторий, ViewModels, команды, `App` и `MainWindow` |
 | `App.xaml` | Ресурсы приложения и точка входа WPF |
 | `MainWindow.xaml` | Стили, разметка, карточка привычки, пустое состояние |
-| `HabitTracker.csproj` | Настройки проекта и пакет EF Core SQLite |
+| `HabitTracker.csproj` | Настройки проекта, пакет EF Core SQLite и запуск через DLL (`UseAppHost=false`) |
+| `Start.cmd` | Сборка (при необходимости) и запуск `HabitTracker.dll` через `dotnet` |
 | `.gitignore` | Исключение сборки и локальной базы из Git |
 | `docs/Отчёт.md` | Текст курсовой работы |
 | `docs/Отчёт.html` | Версия отчёта для импорта в Google Docs |

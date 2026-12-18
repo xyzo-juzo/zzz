@@ -554,11 +554,17 @@ Windows Desktop.</p>
 <td><code>dotnet run --project HabitTracker.csproj</code></td>
 </tr>
 <tr>
-<td>Запуск собранного файла</td>
-<td><code>.\bin\Debug\net11.0-windows\HabitTracker.exe</code></td>
+<td>Запуск собранной DLL</td>
+<td><code>dotnet .\bin\Debug\net11.0-windows\HabitTracker.dll</code></td>
+</tr>
+<tr>
+<td>Быстрый запуск</td>
+<td><code>Start.cmd</code> (собирает при необходимости и открывает DLL)</td>
 </tr>
 </tbody>
 </table>
+<p>В проекте отключена генерация <code>.exe</code> (<code>&lt;UseAppHost&gt;false&lt;/UseAppHost&gt;</code>),
+поэтому приложение запускается через <code>dotnet</code> и файл <code>HabitTracker.dll</code>.</p>
 <p>Файл базы данных создаётся автоматически при первом запуске:
 <code>%LOCALAPPDATA%\HabitTracker\habits.db</code>. Для сброса данных нужно закрыть
 приложение и удалить этот файл; при следующем запуске будет создана пустая база.</p>

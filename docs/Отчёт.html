@@ -1254,10 +1254,14 @@ OK: прошедшие дни заблокированы, сегодняшний
 <p>Из папки проекта выполните:</p>
 <pre><code class="language-powershell">dotnet run --project HabitTracker.csproj
 </code></pre>
-<p>Либо соберите и запустите исполняемый файл:</p>
+<p>Либо соберите проект и запустите DLL через <code>dotnet</code>:</p>
 <pre><code class="language-powershell">dotnet build HabitTracker.csproj
-.\bin\Debug\net11.0-windows\HabitTracker.exe
+dotnet .\bin\Debug\net11.0-windows\HabitTracker.dll
 </code></pre>
+<p>В файле <code>HabitTracker.csproj</code> задано <code>&lt;UseAppHost&gt;false&lt;/UseAppHost&gt;</code>,
+поэтому исполняемый файл <code>.exe</code> не создаётся: приложение запускается из
+<code>HabitTracker.dll</code>. Для удобства в корне проекта есть <code>Start.cmd</code> — он
+собирает проект при необходимости и открывает приложение через <code>dotnet</code>.</p>
 <p>При первом запуске автоматически создаётся файл базы данных
 <code>%LOCALAPPDATA%\HabitTracker\habits.db</code>.</p>
 <h2 id="section-42">9.3. Добавление привычки</h2>
